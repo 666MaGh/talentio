@@ -1,0 +1,354 @@
+{
+  "37signals-way": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "clean-architecture": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "clean-code": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "contagious": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "continuous-discovery": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "conversion-optimization": {
+    "provider": "wondelai",
+    "role": "journey",
+    "phases": [
+      "lean-analytics",
+      "cro-methodology",
+      "storybrand-messaging",
+      "hundred-million-offers",
+      "influence-psychology",
+      "design-everyday-things"
+    ]
+  },
+  "create-app": {
+    "provider": "wondelai",
+    "role": "journey",
+    "phases": [
+      "lean-startup",
+      "design-sprint",
+      "clean-architecture",
+      "domain-driven-design",
+      "clean-code",
+      "pragmatic-programmer",
+      "system-design",
+      "ios-hig-design",
+      "37signals-way",
+      "software-design-philosophy"
+    ]
+  },
+  "create-website": {
+    "provider": "wondelai",
+    "role": "journey",
+    "phases": [
+      "one-page-marketing",
+      "storybrand-messaging",
+      "made-to-stick",
+      "top-design",
+      "web-typography",
+      "refactoring-ui",
+      "ux-heuristics",
+      "cro-methodology",
+      "scorecard-marketing",
+      "steve-jobs-design-review"
+    ]
+  },
+  "cro-methodology": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "ddia-systems": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "design-everyday-things": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "design-sprint": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "domain-driven-design": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "drive-motivation": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "grow-app": {
+    "provider": "wondelai",
+    "role": "journey",
+    "phases": [
+      "hooked-ux",
+      "improve-retention",
+      "continuous-discovery",
+      "lean-ux",
+      "inspired-product",
+      "lean-analytics",
+      "microinteractions",
+      "drive-motivation"
+    ]
+  },
+  "grow-website": {
+    "provider": "wondelai",
+    "role": "journey",
+    "phases": [
+      "cro-methodology",
+      "scorecard-marketing",
+      "storybrand-messaging",
+      "made-to-stick",
+      "influence-psychology",
+      "hundred-million-offers",
+      "contagious",
+      "one-page-marketing"
+    ]
+  },
+  "high-perf-browser": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "hooked-ux": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "hundred-million-offers": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "improve-app": {
+    "provider": "wondelai",
+    "role": "journey",
+    "phases": [
+      "jobs-to-be-done",
+      "ux-heuristics",
+      "design-everyday-things",
+      "refactoring-ui",
+      "microinteractions",
+      "made-to-stick",
+      "influence-psychology",
+      "high-perf-browser",
+      "steve-jobs-design-review"
+    ]
+  },
+  "improve-code-quality": {
+    "provider": "wondelai",
+    "role": "journey",
+    "phases": [
+      "working-with-legacy-code",
+      "clean-code",
+      "refactoring-patterns",
+      "software-design-philosophy",
+      "clean-architecture",
+      "pragmatic-programmer",
+      "release-it",
+      "system-design",
+      "ddia-systems"
+    ]
+  },
+  "improve-retention": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "improve-website": {
+    "provider": "wondelai",
+    "role": "journey",
+    "phases": [
+      "cro-methodology",
+      "ux-heuristics",
+      "refactoring-ui",
+      "web-typography",
+      "storybrand-messaging",
+      "high-perf-browser",
+      "made-to-stick",
+      "design-everyday-things"
+    ]
+  },
+  "influence-psychology": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "inspired-product": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "ios-hig-design": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "jobs-to-be-done": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "lean-analytics": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "lean-startup": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "lean-ux": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "made-to-stick": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "microinteractions": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "one-page-marketing": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "pragmatic-programmer": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "refactoring-patterns": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "refactoring-ui": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "release-it": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "scorecard-marketing": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "software-design-philosophy": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "steve-jobs-design-review": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "storybrand-messaging": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "system-design": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "top-design": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "ux-heuristics": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "web-typography": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "working-with-legacy-code": {
+    "provider": "wondelai",
+    "role": "specialist"
+  },
+  "animate": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "animate-expo": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "animation-performance": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "animation-vocabulary": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "apple-design": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "ask-emil": {
+    "provider": "emil",
+    "role": "router"
+  },
+  "ask-sonner": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "break-ui": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "choreograph": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "emil-design-eng": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "find-animation-opportunities": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "fix-layout-shift": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "gestures": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "improve-animations": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "learn-taste": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "mobile-native": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "pick-ui-library": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "prototype": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "remove-animations": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "review-animations": {
+    "provider": "emil",
+    "role": "specialist"
+  },
+  "write-swift": {
+    "provider": "emil",
+    "role": "specialist"
+  }
+}

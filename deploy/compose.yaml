@@ -1,0 +1,35 @@
+# Production stack for talentio.cloud. Lives in /opt/talentio on the server,
+# next to .env, data/, uploads/ and backups. Nothing outside that folder
+# (except the Caddy snippet) belongs to this app, so moving servers means
+# copying that folder. See MIGRATION.md.
+name: talentio
+
+services:
+  app:
+    container_name: talentio-app
+    build: ./src
+    image: talentio:current
+    # Loopback only: Caddy on the host terminates TLS and proxies here.
+    ports:
+      - "127.0.0.1:8096:3000"
+    env_file: .env
+    environment:
+      DATABASE_URL: "file:/data/app.db"
+      AUTH_TRUST_HOST: "true"
+    volumes:
+      # Bind mounts, not named volumes, so the whole state is plain files.
+      - ./data:/data                  # SQLite database + backups/
+      - ./uploads:/app/private/uploads # applicant CVs and cover letters
+    restart: unless-stopped
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/login >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

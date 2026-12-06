@@ -1,0 +1,1 @@
+use PRD.md file to check for product details. 

@@ -1,0 +1,161 @@
+"use client";
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { SpinnerGapIcon, WarningCircleIcon } from "@phosphor-icons/react";
+import { signIn } from "next-auth/react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+type SignupState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "error"; message: string };
+
+export default function SignupPage() {
+  const [state, setState] = useState<SignupState>({ status: "idle" });
+  const router = useRouter();
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setState({ status: "loading" });
+
+    const formData = new FormData(e.currentTarget);
+    const email = String(formData.get("email") ?? "");
+    const password = String(formData.get("password") ?? "");
+    const orgName = String(formData.get("orgName") ?? "");
+
+    // 1. Create the account and its organisation.
+    const res = await fetch("/api/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, orgName }),
+    });
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      setState({
+        status: "error",
+        message: body.error ?? "Could not create the account.",
+      });
+      return;
+    }
+
+    // 2. Sign in with the credentials just created. The tenant cookie set by
+    //    the API is already in the browser, so the first page load lands in
+    //    the new organisation.
+    const result = await signIn("credentials", { email, password, redirect: false });
+
+    if (result?.error || result?.status === 429) {
+      setState({
+        status: "error",
+        message:
+          "The account was created but signing in failed. Please sign in with your new password.",
+      });
+      return;
+    }
+
+    router.push("/recruiter");
+    router.refresh();
+  }
+
+  return (
+    <div className="flex min-h-[89vh] flex-col bg-background">
+      <main className="flex flex-1 items-center justify-center p-8">
+        <div className="w-full max-w-sm">
+          <Card>
+            <CardHeader>
+              <CardTitle>Create your account</CardTitle>
+              <CardDescription>
+                You get your own organisation, its own job board and its own
+                applications. Nothing is shared with other customers.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="orgName">Organisation name</Label>
+                  <Input
+                    id="orgName"
+                    name="orgName"
+                    required
+                    minLength={2}
+                    maxLength={80}
+                    placeholder="Acme AB"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="email">Work email</Label>
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    placeholder="you@company.com"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="password">Password</Label>
+                  <Input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    placeholder="At least 8 characters"
+                  />
+                </div>
+
+                {state.status === "error" && (
+                  <Alert variant="destructive">
+                    <WarningCircleIcon />
+                    <AlertTitle>Could not create the account</AlertTitle>
+                    <AlertDescription>{state.message}</AlertDescription>
+                  </Alert>
+                )}
+
+                <Button
+                  type="submit"
+                  disabled={state.status === "loading"}
+                  className="w-full"
+                >
+                  {state.status === "loading" && (
+                    <SpinnerGapIcon
+                      data-icon="inline-start"
+                      className="animate-spin"
+                    />
+                  )}
+                  {state.status === "loading" ? "Creating…" : "Create account"}
+                </Button>
+
+                <p className="text-center text-xs text-muted-foreground">
+                  Already have an account?{" "}
+                  <Link
+                    href="/login"
+                    className="underline underline-offset-2 hover:text-foreground"
+                  >
+                    Sign in
+                  </Link>
+                </p>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,79 @@
+name: talentio
+
+services:
+  # Optional durable pipeline. Enabled with:
+  #   docker compose --profile inngest up -d
+  # Without the profile the app runs evaluation in-process instead.
+  inngest:
+    image: inngest/inngest:latest
+    profiles: ["inngest"]
+    ports:
+      - "127.0.0.1:8288:8288"
+    # http://app:3000 is the Docker-internal hostname for the app service
+    command: inngest start --sdk-url http://app:3000/api/inngest
+    # Empty by default: compose interpolates this file even when the profile is
+    # off, and ":?" would abort the whole stack. Set both in .env to use Inngest.
+    environment:
+      INNGEST_EVENT_KEY: "${INNGEST_EVENT_KEY:-}"
+      INNGEST_SIGNING_KEY: "${INNGEST_SIGNING_KEY:-}"
+    restart: unless-stopped
+
+  app:
+    container_name: talentio-app
+    image: ghcr.io/behnoudmst/vekt:latest
+    ports:
+      - "3000:3000"
+    environment:
+      # ── Required ────────────────────────────────────────────────────────────
+      AUTH_SECRET: "${AUTH_SECRET:?AUTH_SECRET is required}"
+      AUTH_TRUST_HOST: "true"
+      NEXTAUTH_URL: "${NEXTAUTH_URL:-http://localhost:3000}"
+      DATABASE_URL: "file:/data/app.db"
+
+      # ── Seed accounts ───────────────────────────────────────────────────────
+      SEED_ON_START: "${SEED_ON_START:-false}"
+      SEED_ADMIN_EMAIL: "${SEED_ADMIN_EMAIL:-admin@example.com}"
+      SEED_ADMIN_PASSWORD: "${SEED_ADMIN_PASSWORD:-}"
+
+      # ── AI evaluation ───────────────────────────────────────────────────────
+      # Choices: mock (default) | openai | openrouter | ollama
+      AI_PROVIDER: "${AI_PROVIDER:-mock}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENROUTER_API_KEY: "${OPENROUTER_API_KEY:-}"
+      OPENROUTER_MODEL: "${OPENROUTER_MODEL:-openai/gpt-4o-mini}"
+      # Leave empty for the real OpenRouter API. Only set this to point at a stand-in in tests.
+      OPENROUTER_BASE_URL: "${OPENROUTER_BASE_URL:-}"
+      # Comma-separated emails allowed to set the OpenRouter key and pricing
+      # (Admin → Platform). Defaults to SEED_ADMIN_EMAIL.
+      SUPER_ADMIN_EMAILS: "${SUPER_ADMIN_EMAILS:-}"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-}"
+      OLLAMA_MODEL: "${OLLAMA_MODEL:-}"
+
+      # ── Inngest (durable pipeline) ───────────────────────────────────────────
+      # Leave INNGEST_EVENT_KEY empty to evaluate in-process. Set both to use
+      # the durable pipeline and start the inngest profile.
+      INNGEST_BASE_URL: "http://inngest:8288"
+      INNGEST_EVENT_KEY: "${INNGEST_EVENT_KEY:-}"
+      INNGEST_SIGNING_KEY: "${INNGEST_SIGNING_KEY:-}"
+      # URL Inngest uses to call back into the app
+      INNGEST_APP_URL: "${NEXTAUTH_URL:-http://app:3000}/api/inngest"
+
+      # ── Email (Resend) ──────────────────────────────────────────────────────
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+      EMAIL_FROM: "${EMAIL_FROM:-noreply@talentio.cloud}"
+      # Public base URL for status-page and unsubscribe links
+      APP_URL: "${APP_URL:-http://localhost:3000}"
+      SUPPORT_EMAIL: "${SUPPORT_EMAIL:-}"
+      PRIVACY_CONTACT_EMAIL: "${PRIVACY_CONTACT_EMAIL:-}"
+
+      # ── Branding & logging ──────────────────────────────────────────────────
+      COMPANY_NAME: "${COMPANY_NAME:-Talentio}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+    volumes:
+      - db-data:/data                  # SQLite database file
+      - uploads:/app/private/uploads   # Candidate resume uploads
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  uploads:

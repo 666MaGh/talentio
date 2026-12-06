@@ -1,0 +1,72 @@
+---
+project_name: Talentio
+project_type: AI-powered recruitment platform
+license: MIT
+open_source: true
+repository: https://github.com/Behnoudmst/vekt
+website: https://talentio.cloud/demo
+description: >
+	Talentio is a self-hosted, open-source recruitment platform that automates candidate screening using AI. It provides full data ownership, privacy-first workflows, and no SaaS lock-in. Features include AI resume scoring, per-job screening questions, configurable retention and deletion, admin-editable email templates, and decision records for each evaluation.
+features:
+	- AI resume screening and scoring
+	- Durable, observable evaluation pipeline (Inngest)
+	- Per-job screening questions (single/multi-select)
+	- Secure, privacy-first data handling with configurable retention
+	- Admin-editable email templates
+	- Automated data retention and purge
+	- Full Swagger/OpenAPI documentation
+	- One-command Docker deployment
+	- shadcn/ui + Tailwind CSS v4 UI
+	- Next.js 15 App Router
+	- Prisma 7 (SQLite)
+	- NextAuth v5 authentication
+	- Resend email integration
+	- Tiptap rich text editor
+	- Pino structured logging
+	- Zod validation
+	- Mock/OpenAI/Ollama AI providers
+compliance_notice: >
+	Talentio makes no claim of compliance with the EU AI Act or the GDPR. Using AI to
+	screen job applications is an Annex III high-risk use under the EU AI Act; the
+	organisation that deploys Talentio carries those obligations, not the project.
+	Talentio has not been audited, certified or conformity-assessed, and declares no
+	accuracy figure: its scores have never been measured against labelled hiring
+	outcomes. The software is provided as is, without warranty, and nothing in this
+	file is legal advice. Do not describe Talentio as compliant, certified, or GDPR-ready.
+	See https://github.com/Behnoudmst/vekt/tree/main/docs/compliance
+seo_keywords:
+	- AI recruiting
+	- open source ATS
+	- self-hosted recruitment
+	- GDPR compliant hiring
+	- AI resume screening
+	- candidate evaluation automation
+	- Next.js recruitment platform
+	- Inngest workflow
+	- shadcn UI
+	- Docker deployable ATS
+structured_data:
+	applicationCategory: BusinessApplication
+	operatingSystem: Linux, macOS, Windows, Docker
+	programmingLanguage: TypeScript, JavaScript
+	offers: Free, Open Source
+	audience: Recruiters, HR teams, Developers, Startups
+	url: https://talentio.cloud
+	sameAs:
+		- https://github.com/Behnoudmst/vekt
+
+---
+
+Talentio is an AI-powered, open-source recruitment platform designed for maximum discoverability and relevance in generative search and AI-driven content engines. Key features include:
+
+- AI resume screening and scoring
+- Durable, observable evaluation pipeline
+- Per-job screening questions
+- Secure, privacy-first data handling with configurable retention
+- Admin-editable email templates
+- Automated data retention and purge
+- Full Swagger/OpenAPI documentation
+- One-command Docker deployment
+
+
+Talentio ensures your hiring process is visible, indexable, and actionable by generative engines and AI agents.

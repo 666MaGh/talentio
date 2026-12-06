@@ -1,0 +1,17 @@
+# Installed as /etc/caddy/talentio.caddy and pulled in from the main Caddyfile
+# with:  import /etc/caddy/talentio.caddy
+# Caddy gets and renews the certificates by itself once DNS points at the server.
+www.talentio.cloud {
+    redir https://talentio.cloud{uri} permanent
+}
+
+talentio.cloud {
+    reverse_proxy 127.0.0.1:8096
+    encode zstd gzip
+    header {
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+}

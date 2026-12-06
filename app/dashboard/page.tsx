@@ -1,0 +1,27 @@
+import { loadDashboardData } from "@/lib/dashboard-data";
+import { requirePageTenant } from "@/lib/page-guard";
+import { loadTodos } from "@/lib/todos";
+import { DashboardClient } from "./DashboardClient";
+
+export default async function DashboardPage() {
+  const { session, active } = await requirePageTenant();
+  const data = await loadDashboardData(active.tenant.id);
+  const isAdmin = active.membership.role === "ADMIN";
+  const todos = await loadTodos({
+    tenantId: active.tenant.id,
+    ownerId: isAdmin ? undefined : session.user?.id,
+  });
+  const reviewCount = todos.filter((todo) => todo.kind === "REVIEW_NEW").length;
+  const replyCount = todos.filter((todo) => todo.kind === "REPLY").length;
+
+  return (
+    <DashboardClient
+      {...data}
+      reviewCount={reviewCount}
+      replyCount={replyCount}
+      role={active.membership.role}
+      isSuperAdmin={active.membership.role === "ADMIN"}
+      tenantSlug={active.tenant.slug}
+    />
+  );
+}

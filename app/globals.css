@@ -1,0 +1,380 @@
+/* Hallmark · shape: Stat-Led · genre: modern-minimal · theme: Console (by request) · job: sign up · draw: 8ef3f6
+ * hero: Banner · nav: search-led bar · footer: mast · imagery: the product · signature: a scored candidate record, set as a reading · console: graphite
+ * axes: dark/grotesk-sans/chromatic-navy · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: the hero carried the whole argument and the page repeated it · what I did about it: each section below adds one thing the hero does not show — the trail, the provenance, the steps */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Console — an instrument kept by careful people.
+ * Graphite ground in three lightnesses, hairline panels, Inter for what a
+ * person reads, Atkinson Hyperlegible Mono for what an instrument measured.
+ * Amber means a person, cool blue means an instrument; nothing glows.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-atk);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-cool: var(--cool);
+  --color-cool-soft: var(--cool-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-accent-soft: var(--accent-soft);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  color-scheme: light;
+
+  --font-atk: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Light ground */
+  --background: oklch(97.5% 0.003 250);
+  --foreground: oklch(17% 0.005 250);
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(17% 0.005 250);
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(17% 0.005 250);
+
+  /* Navy primary */
+  --primary: oklch(36% 0.13 262);
+  --primary-foreground: oklch(98% 0.005 250);
+  --accent-soft: oklch(90% 0.04 262);
+
+  --secondary: oklch(93% 0.005 250);
+  --secondary-foreground: oklch(17% 0.005 250);
+  --muted: oklch(93% 0.005 250);
+  --muted-foreground: oklch(44% 0.01 250);
+  --accent: oklch(93% 0.005 250);
+  --accent-foreground: oklch(17% 0.005 250);
+
+  --destructive: oklch(55% 0.17 25);
+  --border: oklch(88% 0.008 250);
+  --input: oklch(82% 0.01 250);
+  --ring: oklch(36% 0.13 262);
+
+  /* Cool — a measured instrument reading */
+  --cool: oklch(48% 0.12 245);
+  --cool-soft: oklch(90% 0.03 245);
+  --ok: oklch(48% 0.15 150);
+  --ok-soft: oklch(90% 0.03 150);
+  --bad: oklch(55% 0.17 25);
+  --bad-soft: oklch(92% 0.035 25);
+
+  --chart-1: oklch(36% 0.13 262);
+  --chart-2: oklch(48% 0.12 245);
+  --chart-3: oklch(48% 0.15 150);
+  --chart-4: oklch(82% 0.01 250);
+  --chart-5: oklch(55% 0.17 25);
+
+  --radius: 0.625rem;
+
+  --sidebar: oklch(100% 0 0);
+  --sidebar-foreground: oklch(17% 0.005 250);
+  --sidebar-primary: oklch(36% 0.13 262);
+  --sidebar-primary-foreground: oklch(98% 0.005 250);
+  --sidebar-accent: oklch(93% 0.005 250);
+  --sidebar-accent-foreground: oklch(17% 0.005 250);
+  --sidebar-border: oklch(88% 0.008 250);
+  --sidebar-ring: oklch(36% 0.13 262);
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Dark ground — three steps, no lamp. */
+  --background: oklch(17% 0.008 250);
+  --foreground: oklch(95% 0.005 250);
+  --card: oklch(21% 0.009 250);
+  --card-foreground: oklch(95% 0.005 250);
+  --popover: oklch(21% 0.009 250);
+  --popover-foreground: oklch(95% 0.005 250);
+
+  /* Navy signal on dark, lifted for contrast */
+  --primary: oklch(76% 0.12 255);
+  --primary-foreground: oklch(17% 0.04 262);
+  --accent-soft: oklch(29% 0.06 262);
+
+  --secondary: oklch(21% 0.009 250);
+  --secondary-foreground: oklch(95% 0.005 250);
+  --muted: oklch(13.5% 0.007 250);
+  --muted-foreground: oklch(71% 0.01 250);
+  --accent: oklch(21% 0.009 250);
+  --accent-foreground: oklch(95% 0.005 250);
+
+  --destructive: oklch(70% 0.17 25);
+  --border: oklch(31% 0.01 250);
+  --input: oklch(42% 0.012 250);
+  --ring: oklch(76% 0.12 255);
+
+  --cool: oklch(77% 0.12 245);
+  --cool-soft: oklch(29% 0.05 245);
+  --ok: oklch(76% 0.15 150);
+  --ok-soft: oklch(24.5% 0.03 150);
+  --bad: oklch(70% 0.17 25);
+  --bad-soft: oklch(24.5% 0.035 25);
+
+  --chart-1: oklch(76% 0.12 255);
+  --chart-2: oklch(77% 0.12 245);
+  --chart-3: oklch(76% 0.15 150);
+  --chart-4: oklch(71% 0.01 250);
+  --chart-5: oklch(70% 0.17 25);
+
+  --radius: 0.625rem;
+
+  --sidebar: oklch(21% 0.009 250);
+  --sidebar-foreground: oklch(95% 0.005 250);
+  --sidebar-primary: oklch(76% 0.12 255);
+  --sidebar-primary-foreground: oklch(17% 0.04 262);
+  --sidebar-accent: oklch(13.5% 0.007 250);
+  --sidebar-accent-foreground: oklch(95% 0.005 250);
+  --sidebar-border: oklch(31% 0.01 250);
+  --sidebar-ring: oklch(76% 0.12 255);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    overflow-x: clip;
+    scrollbar-color: var(--input) var(--background);
+    scrollbar-width: thin;
+    /* Sticky chrome is 56px tall. Keyboard focus must not land under it. */
+    scroll-padding-top: 4.5rem;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: clip;
+    font-size: 1rem;
+    line-height: 1.5;
+    caret-color: var(--primary);
+    overflow-wrap: break-word;
+  }
+  /* Long-form copy gets balanced wrapping; short labels are left alone. */
+  p {
+    text-wrap: pretty;
+  }
+  /* Prose inherits the body size so long-form text matches the reading scale. */
+  .prose {
+    font-size: inherit;
+  }
+  /* Press: one quiet acknowledgement, transform only. */
+  button:active:not(:disabled),
+  [role="button"]:active:not([aria-disabled="true"]) {
+    transform: translateY(0.5px);
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 25%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* ── Console surfaces ─────────────────────────────────────────────────────── */
+
+@layer components {
+  /* A surface is a 1px rule with paper-2 inside. Panels that sit together are
+     one surface divided by 1px seams — never a floating card with a shadow. */
+  .panel-grid {
+    display: grid;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    color: var(--foreground);
+  }
+  .panel-grid > * {
+    background: var(--card);
+    color: var(--foreground);
+    min-width: 0;
+  }
+
+  /* What an instrument wrote: a reading with its unit, an id, a timestamp. */
+  .measured {
+    font-family: var(--font-atk);
+    font-variant-numeric: tabular-nums slashed-zero;
+    letter-spacing: -0.01em;
+  }
+
+  /* A single value at display size. */
+  .reading {
+    font-family: var(--font-atk);
+    font-size: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  /* A compact label stays on one line. Only the label shrinks; the value or
+     icon beside it keeps its size, and the full text stays reachable through
+     the title attribute the caller sets. */
+  .chip {
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    gap: 0.25rem;
+    white-space: nowrap;
+  }
+  .chip-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Dense rows keep the reading scale and tighten only the space around it. */
+  .rows-dense :where(tbody td) {
+    padding-block: 0.375rem;
+  }
+  /* A table that scrolls with the page keeps its headings in view. */
+  .head-sticky :where(thead th) {
+    position: sticky;
+    top: 3.5rem;
+    z-index: 1;
+    background: var(--card);
+    box-shadow: inset 0 -1px 0 var(--border);
+  }
+}
+
+/* Pointer targets: a coarse pointer needs 44px of vertical room, a mouse
+   does not. Scoped to controls, never to inline links inside prose. */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  [role="menuitem"],
+  select {
+    min-height: 2.75rem;
+  }
+}
+
+/* Console keeps no shadows anywhere. */
+[data-slot="card"] {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Prose inherits the body font-size — override the plugin's 1rem default. */
+.prose.prose {
+  font-size: inherit;
+}
+/*
+ * Concentric corners. A box that holds other boxes publishes the radius its
+ * contents should have: outer radius, minus the padding, minus the border,
+ * never below 0. Controls (`inner`) and nested boxes (`box-in`) read it, so a
+ * button inside a card always follows the card's curve.
+ *
+ *   .outer { border-radius: var(--outer-radius); padding: var(--padding); border: var(--edge) solid; }
+ *   .inner { border-radius: max(0px, calc(var(--outer-radius) - var(--padding) - var(--edge))); }
+ *
+ * Defaults: 24px radius, 16px padding, 1px border => 7px inside. Override
+ * `--padding` (and `--outer-radius`) on the box when its padding differs.
+ */
+:root {
+  --box-radius: 24px;
+  --box-padding: 16px;
+  --box-edge: 1px;
+}
+
+@utility box {
+  --outer-radius: var(--box-radius);
+  --padding: var(--box-padding);
+  --edge: var(--box-edge);
+  --inner-radius-2: initial;
+  border-radius: var(--outer-radius);
+  --inner-radius: max(0px, calc(var(--outer-radius) - var(--padding) - var(--edge)));
+}
+
+/* A box inside a box: its radius is the parent's inner radius. */
+@utility box-in {
+  --outer-radius: var(--inner-radius, var(--radius-lg));
+  --padding: var(--box-padding);
+  --edge: var(--box-edge);
+  border-radius: var(--outer-radius);
+  --inner-radius-2: max(0px, calc(var(--outer-radius) - var(--padding) - var(--edge)));
+}
+
+/* Buttons, inputs and selects: concentric inside a box, 8px on their own. */
+@utility inner {
+  border-radius: var(--inner-radius-2, var(--inner-radius, var(--radius-md)));
+}

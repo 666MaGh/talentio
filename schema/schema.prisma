@@ -1,0 +1,435 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// An organisation using Talentio. Every tenant has its own jobs, candidates,
+/// evaluations, settings and email templates. Users join a tenant through
+/// Membership, so one person can work in several tenants with a different role
+/// in each.
+model Tenant {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  /// Public logo URL, shown on the tenant's job pages.
+  logoUrl      String?
+  /// Brand colour as a hex string, e.g. "#2563eb". Null means the default.
+  primaryColor String?
+  /// Company description shown as "About us" on the public job page.
+  companyDescription String?
+  /// Tone/voice description for AI-generated ad copy, set once by the owner.
+  toneDescription String?
+  /// Pay-as-you-go: billed amount = provider cost x multiplier. Null means the
+  /// platform default (PlatformSetting PAYG_DEFAULT_MULTIPLIER).
+  llmMultiplier Float?
+  /// Monthly ceiling on the billed amount, in micro-USD (1 USD = 1_000_000).
+  /// Null means the platform default (PAYG_DEFAULT_CAP_USD).
+  llmCapMicroUsd BigInt?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  llmUsage       LlmUsage[]
+  memberships    Membership[]
+  jobs           Job[]
+  applications   Application[]
+  evaluations    Evaluation[]
+  settings       Setting[]
+  emailTemplates EmailTemplate[]
+}
+
+/// Platform-wide settings, editable by a super admin only. Holds the OpenRouter
+/// key (encrypted, see lib/secret.ts), the model and the pay-as-you-go defaults.
+model PlatformSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+/// One row per billable LLM call. Money is stored as integer micro-USD because
+/// floats drift when summed. costMicroUsd is what OpenRouter charged us;
+/// billedMicroUsd is what the tenant owes (cost x multiplier at call time).
+model LlmUsage {
+  id               String   @id @default(cuid())
+  tenantId         String
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  applicationId    String?  @map("candidateId")
+  provider         String
+  model            String
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  costMicroUsd     BigInt   @default(0)
+  billedMicroUsd   BigInt   @default(0)
+  multiplier       Float    @default(1)
+  createdAt        DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+/// Which user belongs to which tenant, and with what role inside it.
+model Membership {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// ADMIN or RECRUITER. Scoped to this tenant only.
+  role      String   @default("RECRUITER")
+  /// Email this member a copy when an applicant replies to a message they own.
+  notifyOnReply Boolean @default(true)
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+}
+
+model Job {
+  id                  String              @id @default(cuid())
+  tenantId            String
+  tenant              Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  slug                String
+  title               String
+  description         String
+  location            String?
+  salaryRange         String?
+  publishedAt         DateTime?
+  expiresAt           DateTime?
+  startDate           String?
+  isActive            Boolean             @default(true)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  applications        Application[]
+  views               JobView[]
+  requirements        Requirement[]
+  screeningQuestions  ScreeningQuestion[]
+  createdById         String?
+  createdBy           User?               @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  /// Slugs are unique per tenant, so two organisations can both post
+  /// "senior-developer". Public URLs carry the tenant slug to disambiguate.
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+}
+
+/// One thing a Job asks of an Applicant. Shown as a pill on the Job and used
+/// to build the AI score. Must have and Nice to have are weighted differently.
+/// An interpretation is what counts as evidence, written by the Recruiter and
+/// editable. A Condition cannot be read from a CV: the Applicant answers it
+/// Yes/No in the application form instead.
+model Requirement {
+  id              String           @id @default(cuid())
+  jobId           String
+  job             Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  text            String
+  kind            RequirementKind  @default(MUST)
+  interpretation  String           @default("")
+  isCondition     Boolean          @default(false)
+  conditionText   String?
+  order           Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  conditionAnswers ApplicationCondition[]
+
+  @@index([jobId])
+}
+
+model ScreeningQuestion {
+  id      String            @id @default(cuid())
+  jobId   String
+  job     Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  text    String
+  type    QuestionType      @default(SINGLE)
+  order   Int               @default(0)
+  options ScreeningOption[]
+  answers ApplicationAnswer[]
+}
+
+model ScreeningOption {
+  id         String            @id @default(cuid())
+  questionId String
+  question   ScreeningQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text       String
+  order      Int               @default(0)
+  answers    ApplicationAnswer[]
+}
+
+model ApplicationAnswer {
+  id            String            @id @default(cuid())
+  applicationId String            @map("candidateId")
+  application   Application       @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      ScreeningQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  optionId      String
+  option        ScreeningOption   @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([applicationId, questionId, optionId])
+  @@map("CandidateAnswer")
+}
+
+/// The Applicant's Yes/No answer to a Condition. Conditions are Requirements
+/// that cannot be read from a CV (work authorisation, travel, start date), so
+/// the score ignores them and a Recruiter reads the answer instead.
+model ApplicationCondition {
+  id            String      @id @default(cuid())
+  applicationId String      @map("candidateId")
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  requirementId String
+  requirement   Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  answer        Boolean
+
+  @@unique([applicationId, requirementId])
+}
+
+model JobView {
+  id       String   @id @default(cuid())
+  jobId    String
+  job      Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  referrer String?
+  viewedAt DateTime @default(now())
+}
+
+/// One Applicant's application to one Job. The Board moves an Application
+/// between Stages; nothing else does.
+///
+/// The table is still named Candidate from before the rename to Application.
+/// The @@map keeps the existing database and migrations intact.
+model Application {
+  id                   String          @id @default(cuid())
+  tenantId             String
+  tenant               Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name                 String
+  email                String
+  phone                String?
+  resumePath           String
+  resumeText           String          @default("")
+  /// Cover letter as an uploaded file. Null when the Applicant typed it instead.
+  coverLetterPath      String?
+  /// Cover letter text: either typed by the Applicant or extracted from the upload.
+  coverLetterText      String          @default("")
+  stage                ApplicationStage @default(NEW)
+  /// When a Recruiter last moved the Application to its current Stage. Null
+  /// until the first move; the to-do list falls back to appliedAt.
+  stageChangedAt       DateTime?
+  appliedAt            DateTime        @default(now())
+  updatedAt            DateTime        @updatedAt
+  jobId                String?
+  job                  Job?            @relation(fields: [jobId], references: [id])
+  evaluation           Evaluation?
+  consentGiven         Boolean         @default(false)
+  consentAt            DateTime?
+  privacyPolicyVersion String?
+  emailOptOut          Boolean         @default(false)
+  /// The Applicant asked for a review by a person instead of an AI assessment.
+  /// The score is hidden from Recruiters and the evaluation is not kept.
+  reviewRequestedWithoutAi Boolean     @default(false)
+  reviewRequestedAt        DateTime?
+  emailLogs            EmailLog[]
+  messages             Message[]
+  todoDismissals       TodoDismissal[]
+  answers              ApplicationAnswer[]
+  conditionAnswers     ApplicationCondition[]
+
+  /// Denormalised from job.tenantId: application screens are always tenant-scoped
+  /// and joining through Job for every query is not worth the cost.
+  @@index([tenantId, jobId])
+  @@map("Candidate")
+}
+
+/// Record of a single AI evaluation.
+/// Provenance fields (provider/model/promptHash/evaluatorVersion) exist so a
+/// decision can be traced after the fact, as required for high-risk systems by
+/// EU AI Act Art. 12. Do not drop them: models get deprecated and prompts get
+/// edited, and without these a stored score cannot be explained or reproduced.
+model Evaluation {
+  id               String    @id @default(cuid())
+  tenantId         String
+  tenant           Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  score            Int
+  reasoning        String
+  pros             String    // JSON array stored as string. Legacy: new rows use findings.
+  cons             String    // JSON array stored as string. Legacy: new rows use findings.
+  /// JSON array of RequirementFinding: one outcome per Requirement, each with a
+  /// quote and its source. This is the auditable half of the score.
+  findings         String    @default("[]")
+  /// The same findings grouped for display. Each item appears in exactly one
+  /// list: MATCHED → strengths, NOT_SHOWN → gaps, UNCLEAR → riskFactors.
+  strengths        String    @default("[]")
+  gaps             String    @default("[]")
+  riskFactors      String    @default("[]")
+  promptSnapshot   String
+  /// AI_PROVIDER in effect when this evaluation ran (mock/openai/openrouter/ollama)
+  provider         String    @default("unknown")
+  /// Exact model identifier returned by the provider adapter
+  model            String    @default("unknown")
+  /// SHA-256 of the full system + user prompt
+  promptHash       String    @default("")
+  /// EVALUATOR_VERSION from lib/ai.ts at evaluation time
+  evaluatorVersion String    @default("")
+  /// JSON object of identifier redaction counts, e.g. {"email":1,"name":3}
+  redactions       String    @default("{}")
+  /// True if the deployer had AUTO_REJECT_BELOW_THRESHOLD enabled at the time.
+  /// Kept for provenance: AI no longer moves applications, so new rows are false.
+  autoDecision     Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+  applicationId    String    @unique @map("candidateId")
+  application      Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  /// Retained for backwards compatibility. The authoritative role now lives on
+  /// Membership, because the same person can be ADMIN in one tenant and
+  /// RECRUITER in another. New code should read the membership role.
+  role      String   @default("RECRUITER")
+  createdAt DateTime @default(now())
+  memberships Membership[]
+  passkeys  Passkey[]
+  /// Jobs this user created. Scoped by tenant through the job's own tenantId.
+  jobs      Job[]
+}
+
+/// Key-value store for tenant-scoped admin settings (e.g. RETENTION_DAYS).
+/// The key is the tenant, then the setting name.
+model Setting {
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  key       String
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@id([tenantId, key])
+}
+
+/// Email template stored in the database and editable by admins. One row per
+/// tenant per email type.
+model EmailTemplate {
+  tenantId  String
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  type      EmailType
+  subject   String
+  body      String // HTML; supports {{candidateName}}, {{jobTitle}}, {{companyName}}, {{statusPageUrl}}, {{retentionDate}}
+  updatedAt DateTime  @updatedAt
+
+  @@id([tenantId, type])
+}
+
+/// Audit log of every outbound application email
+/// A to-do the Recruiter chose to drop without doing it. Cleared when the
+/// Application changes Stage, because the situation is then a different one.
+model TodoDismissal {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  /// A TodoKind from lib/todos.ts.
+  kind          String
+  createdAt     DateTime    @default(now())
+
+  @@unique([applicationId, kind])
+}
+
+model EmailLog {
+  id            String    @id @default(cuid())
+  applicationId String    @map("candidateId")
+  type          EmailType
+  sentAt        DateTime  @default(now())
+  resendId      String?   // Resend delivery ID for tracking
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+/// One mail in the conversation with an Applicant, in either direction. EmailLog
+/// stays as the audit record of what the system sent; this is what was said.
+model Message {
+  id            String      @id @default(cuid())
+  tenantId      String
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  /// "OUT" (a Recruiter or the system wrote it) or "IN" (the Applicant replied).
+  direction     String
+  fromAddr      String
+  toAddr        String
+  subject       String
+  /// Plain text. An inbound mail has its quoted earlier messages cut off.
+  text          String      @default("")
+  /// Email of the Recruiter who sent it, for outbound mail written by hand.
+  sentBy        String?
+  /// The provider's id for the mail. Unique so a retried webhook or send cannot
+  /// store the same mail twice.
+  resendId      String?     @unique
+  createdAt     DateTime    @default(now())
+  /// Inbound only: when a Recruiter opened it. Null means nobody has.
+  readAt        DateTime?
+
+  @@index([applicationId, createdAt])
+  @@index([tenantId, direction, readAt])
+}
+
+enum QuestionType {
+  SINGLE
+  MULTIPLE
+}
+
+/// How much a Requirement counts: a Must have is expected of every Applicant,
+/// a Nice to have improves the score but is not required.
+enum RequirementKind {
+  MUST
+  NICE
+}
+
+/// Where an Application sits on the Board. Only a Recruiter moves an
+/// Application between Stages — the AI evaluation never does.
+enum ApplicationStage {
+  NEW
+  INTERVIEW
+  OFFER
+  HIRED
+  /// Rejected Applications sit outside the Stages.
+  REJECTED
+}
+
+enum EmailType {
+  APPLIED
+  SHORTLISTED
+  REJECTED
+  ACCEPTED
+  DATA_RETENTION_WARNING
+}
+
+/// A WebAuthn credential a User added to their existing account.
+model Passkey {
+  /// The credential ID, base64url.
+  id         String    @id
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  publicKey  Bytes
+  counter    Int       @default(0)
+  /// JSON array of transport names, passed back to the browser.
+  transports String    @default("[]")
+  /// singleDevice or multiDevice.
+  deviceType String
+  backedUp   Boolean   @default(false)
+  name       String
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
+}
+
+/// A pending WebAuthn challenge. Deleted when used, so it works once.
+model PasskeyChallenge {
+  id        String   @id @default(cuid())
+  challenge String
+  /// register or login.
+  purpose   String
+  /// Set for registration only.
+  userId    String?
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
