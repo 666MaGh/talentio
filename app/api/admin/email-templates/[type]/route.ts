@@ -1,6 +1,8 @@
 import { EmailType } from "@/generated/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { normalizeEmailHtml } from "@/lib/sanitize-html";
+import { unknownTemplateVariables } from "@/lib/template-variables";
 import { getActiveTenant } from "@/lib/tenant";
 import type { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
@@ -46,16 +48,39 @@ export async function PUT(
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
+  // Self-correcting: catch a mistyped {{variable}} before it can ship, and
+  // repair any broken markup so what is stored is always well-formed.
+  const unknown = unknownTemplateVariables(
+    `${parsed.data.subject}\n${parsed.data.body}`,
+  );
+  if (unknown.length > 0) {
+    return NextResponse.json(
+      {
+        error: `Unknown template variable${unknown.length > 1 ? "s" : ""}: ${unknown
+          .map((name) => `{{${name}}}`)
+          .join(", ")}. Use one of the supported variables.`,
+      },
+      { status: 400 },
+    );
+  }
+
+  const subject = parsed.data.subject.trim();
+  const cleanBody = normalizeEmailHtml(parsed.data.body);
+
   const template = await prisma.emailTemplate.upsert({
     where: { tenantId_type: { tenantId: active.tenant.id, type: type as EmailType } },
-    update: { subject: parsed.data.subject, body: parsed.data.body },
+    update: { subject, body: cleanBody },
     create: {
       tenantId: active.tenant.id,
       type: type as EmailType,
-      subject: parsed.data.subject,
-      body: parsed.data.body,
+      subject,
+      body: cleanBody,
     },
   });
 
-  return NextResponse.json({ type: template.type, subject: template.subject });
+  return NextResponse.json({
+    type: template.type,
+    subject: template.subject,
+    body: template.body,
+  });
 }

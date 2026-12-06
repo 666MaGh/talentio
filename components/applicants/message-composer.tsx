@@ -291,26 +291,27 @@ export default function MessageComposer({
                         Start over
                       </button>
                     )}
-                    {(["write", "preview"] as const).map((v) => (
-                      <button
-                        key={v}
-                        type="button"
-                        aria-pressed={view === v}
-                        disabled={v === "preview" && !start.frame}
-                        onClick={() => setView(v)}
-                        className={cn(
-                          "rounded px-2 py-1 font-medium capitalize",
-                          view === v
-                            ? "bg-muted text-foreground"
-                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                        )}
-                      >
-                        {v}
-                      </button>
-                    ))}
+                    {kind !== "REPLY" &&
+                      (["write", "preview"] as const).map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          aria-pressed={view === v}
+                          disabled={v === "preview" && !start.frame}
+                          onClick={() => setView(v)}
+                          className={cn(
+                            "rounded px-2 py-1 font-medium capitalize",
+                            view === v
+                              ? "bg-muted text-foreground"
+                              : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                          )}
+                        >
+                          {v}
+                        </button>
+                      ))}
                   </div>
                 </div>
-                {view === "write" || !start.frame ? (
+                {view === "write" || !start.frame || kind === "REPLY" ? (
                   <Textarea
                     id={`${fieldId}-body`}
                     value={content.body}

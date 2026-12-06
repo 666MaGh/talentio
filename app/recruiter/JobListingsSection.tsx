@@ -16,20 +16,16 @@ import { cn } from "@/lib/utils";
 import RequirementsEditor, {
     type RequirementDraft,
 } from "@/app/recruiter/RequirementsEditor";
-import RequirementPills from "@/components/requirement-pills";
-import type { RequirementPillData } from "@/components/requirement-pills";
 import {
     BriefcaseIcon,
     CaretLeftIcon,
     CaretRightIcon,
-    ListBulletsIcon,
-    ListChecksIcon,
     CopySimpleIcon,
     MagnifyingGlassIcon,
     MapPinIcon,
     PencilSimpleIcon,
-  PlusCircleIcon,
-      SpinnerGapIcon,
+    PlusCircleIcon,
+    SpinnerGapIcon,
     TrashIcon,
     XIcon,
 } from "@phosphor-icons/react";
@@ -147,162 +143,55 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
   const [searchInput, setSearchInput] = useState(q);
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const [questionsJobId, setQuestionsJobId] = useState<string | null>(null);
   const [questionsDraft, setQuestionsDraft] = useState<QuestionDraft[]>([]);
-  const [questionsLoading, setQuestionsLoading] = useState(false);
-  const [questionsSaving, setQuestionsSaving] = useState(false);
+  const [questionsLoading, setQuestionsLoading] = useState(() => Boolean(editId));
   const [questionsError, setQuestionsError] = useState<string | null>(null);
-
-  const [requirementsJobId, setRequirementsJobId] = useState<string | null>(null);
-  const [requirementsDraft, setRequirementsDraft] = useState<RequirementDraft[]>(
-    [],
-  );
-  const [requirementsSaving, setRequirementsSaving] = useState(false);
-  const [requirementsError, setRequirementsError] = useState<string | null>(null);
 
   useEffect(() => () => clearTimeout(searchTimerRef.current), []);
 
-  function toRequirementDraft(requirement: {
-    text: string;
-    kind: "MUST" | "NICE";
-    interpretation: string | null;
-    isCondition: boolean;
-    conditionText: string | null;
-  }): RequirementDraft {
-    return {
-      text: requirement.text,
-      kind: requirement.kind,
-      interpretation: requirement.interpretation ?? "",
-      isCondition: requirement.isCondition,
-      conditionText: requirement.conditionText ?? "",
-    };
-  }
+  const activeEditId = editState?.id;
+  const questionsReqRef = useRef(0);
 
-  function openRequirementsPanel(id: string) {
-    const listing = listings.find((item) => item.id === id);
-    setRequirementsJobId(id);
-    setRequirementsError(null);
-    setRequirementsDraft(
-      (listing?.requirements ?? []).map((requirement) =>
-        toRequirementDraft(requirement),
-      ),
-    );
-  }
-
-  function closeRequirementsPanel() {
-    setRequirementsJobId(null);
-    setRequirementsError(null);
-  }
-
-  async function handleSaveRequirements() {
-    if (!requirementsJobId) return;
-    setRequirementsError(null);
-    for (const [index, requirement] of requirementsDraft.entries()) {
-      if (!requirement.text.trim()) {
-        setRequirementsError(`Requirement ${index + 1} needs text.`);
-        return;
-      }
-      if (requirement.isCondition && !requirement.conditionText.trim()) {
-        setRequirementsError(`Condition ${index + 1} needs a question.`);
-        return;
-      }
+  // Fetch the listing's screening questions whenever the edit form opens, so the
+  // form is the single place to edit both requirements and questions. State is
+  // only touched once the request settles, keeping opening to a single render.
+  useEffect(() => {
+    if (!activeEditId) {
+      questionsReqRef.current++;
+      return;
     }
-    setRequirementsSaving(true);
-    try {
-      const res = await fetch(
-        `/api/job-listings/${requirementsJobId}/requirements`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ requirements: requirementsDraft }),
-        },
-      );
-      if (!res.ok) {
-        const json = await res.json();
-        setRequirementsError(json.error ?? "Failed to save requirements.");
-        return;
-      }
-      closeRequirementsPanel();
-      startTransition(() => router.refresh());
-    } catch {
-      setRequirementsError("Network error. Please try again.");
-    } finally {
-      setRequirementsSaving(false);
-    }
-  }
-
-  async function openQuestionsPanel(id: string) {
-    setQuestionsJobId(id);
-    setQuestionsError(null);
-    setQuestionsDraft([]);
-    setQuestionsLoading(true);
-    try {
-      const res = await fetch(`/api/job-listings/${id}/questions?manage=1`);
-      if (!res.ok) {
-        setQuestionsError("Failed to load questions.");
-        return;
-      }
-      const data = await res.json();
-      setQuestionsDraft(
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (data.questions as any[]).map((q) => ({
-          text: q.text,
-          type: q.type as "SINGLE" | "MULTIPLE",
-          options: q.options.map((o: { text: string }) => ({ text: o.text })),
-        })),
-      );
-    } catch {
-      setQuestionsError("Failed to load questions.");
-      setQuestionsDraft([]);
-    } finally {
-      setQuestionsLoading(false);
-    }
-  }
-
-  function closeQuestionsPanel() {
-    setQuestionsJobId(null);
-    setQuestionsError(null);
-  }
-
-  async function handleSaveQuestions() {
-    if (!questionsJobId) return;
-    setQuestionsError(null);
-    for (const q of questionsDraft) {
-      if (!q.text.trim()) {
-        setQuestionsError("All questions must have text.");
-        return;
-      }
-      if (q.options.length < 2) {
-        setQuestionsError("Each question must have at least 2 options.");
-        return;
-      }
-      for (const opt of q.options) {
-        if (!opt.text.trim()) {
-          setQuestionsError("All options must have text.");
+    const req = ++questionsReqRef.current;
+    const isStale = () => req !== questionsReqRef.current;
+    fetch(`/api/job-listings/${activeEditId}/questions?manage=1`)
+      .then(async (res) => {
+        if (!res.ok) {
+          if (!isStale()) setQuestionsError("Failed to load questions.");
           return;
         }
-      }
-    }
-    setQuestionsSaving(true);
-    try {
-      const res = await fetch(`/api/job-listings/${questionsJobId}/questions`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ questions: questionsDraft }),
+        const data = await res.json();
+        if (isStale()) return;
+        setQuestionsDraft(
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (data.questions as any[]).map((question) => ({
+            text: question.text,
+            type: question.type as "SINGLE" | "MULTIPLE",
+            options: question.options.map((option: { text: string }) => ({
+              text: option.text,
+            })),
+          })),
+        );
+        setQuestionsError(null);
+      })
+      .catch(() => {
+        if (!isStale()) {
+          setQuestionsError("Failed to load questions.");
+          setQuestionsDraft([]);
+        }
+      })
+      .finally(() => {
+        if (!isStale()) setQuestionsLoading(false);
       });
-      if (!res.ok) {
-        const json = await res.json();
-        setQuestionsError(json.error ?? "Failed to save questions.");
-        return;
-      }
-      closeQuestionsPanel();
-      startTransition(() => router.refresh());
-    } catch {
-      setQuestionsError("Network error. Please try again.");
-    } finally {
-      setQuestionsSaving(false);
-    }
-  }
+  }, [activeEditId]);
 
   function addQuestion() {
     setQuestionsDraft((d) => [
@@ -472,6 +361,24 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
       return;
     }
 
+    for (const question of questionsDraft) {
+      if (!question.text.trim()) {
+        setEditError("All questions must have text.");
+        setIsEditSubmitting(false);
+        return;
+      }
+      if (question.options.length < 2) {
+        setEditError("Each question must have at least 2 options.");
+        setIsEditSubmitting(false);
+        return;
+      }
+      if (question.options.some((option) => !option.text.trim())) {
+        setEditError("All options must have text.");
+        setIsEditSubmitting(false);
+        return;
+      }
+    }
+
     const data = new FormData(e.currentTarget);
     const body = {
       title: data.get("edit-title") as string,
@@ -511,6 +418,21 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
         return;
       }
 
+      // Screening questions are saved as a set via their own endpoint.
+      const questionsRes = await fetch(
+        `/api/job-listings/${editState.id}/questions`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ questions: questionsDraft }),
+        },
+      );
+      if (!questionsRes.ok) {
+        const json = await questionsRes.json().catch(() => ({}));
+        setEditError(json.error ?? "Failed to update questions");
+        return;
+      }
+
       setEditState(null);
       toast.success("Listing updated");
       startTransition(() => router.refresh());
@@ -539,9 +461,16 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
     <div className={isPending ? "opacity-60 pointer-events-none" : ""}>
       {/* Section header */}
       <div className="mb-5 flex items-start justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight">
-          {editId ? listings[0]?.title : creating ? "Add listing" : "Job Listings"}
-        </h1>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="text-2xl font-bold tracking-tight">
+            {editId ? listings[0]?.title : creating ? "Add listing" : "Job Listings"}
+          </h1>
+          {!editId && !creating && (
+            <div className="text-sm text-muted-foreground">
+              {total} {total === 1 ? "listing" : "listings"}
+            </div>
+          )}
+        </div>
         {overviewHref ? (
           <Button asChild variant="outline"><Link href={overviewHref}>Back to listing</Link></Button>
         ) : creating ? null : (
@@ -694,9 +623,6 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                 {s === "all" ? "All" : s === "active" ? "Published" : "Unpublished"}
               </Button>
             ))}
-            <span className="ml-2 text-xs text-muted-foreground whitespace-nowrap">
-              {total} {total === 1 ? "listing" : "listings"}
-            </span>
           </div>
         </div>
       )}
@@ -720,8 +646,6 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
         <div className="flex flex-col gap-3">
           {listings.map((listing) => {
             const isEditing = editState?.id === listing.id;
-            const isQuestionsOpen = questionsJobId === listing.id;
-            const isRequirementsOpen = requirementsJobId === listing.id;
             return (
               <Card key={listing.id} size="sm">
                 <CardContent className="flex flex-col gap-3">
@@ -852,6 +776,136 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                           }
                         />
                       </div>
+                      <div className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <Label>Screening questions</Label>
+                          <span className="text-xs text-muted-foreground">
+                            Asked on the application form
+                          </span>
+                        </div>
+                        {questionsLoading ? (
+                          <div className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
+                            <SpinnerGapIcon className="size-4 animate-spin" />
+                            Loading…
+                          </div>
+                        ) : (
+                          <div className="flex flex-col gap-3">
+                            {questionsDraft.length === 0 && (
+                              <p className="text-sm text-muted-foreground">
+                                No questions yet. Add your first screening question below.
+                              </p>
+                            )}
+                            {questionsDraft.map((question, qi) => (
+                              <div
+                                key={qi}
+                                className="box-in flex flex-col gap-3 border bg-muted/30 p-4"
+                              >
+                                <div className="flex items-start gap-2">
+                                  <div className="flex flex-1 flex-col gap-2">
+                                    <Label className="text-xs text-muted-foreground">
+                                      Question {qi + 1}
+                                    </Label>
+                                    <Input
+                                      value={question.text}
+                                      onChange={(e) =>
+                                        updateQuestion(qi, "text", e.target.value)
+                                      }
+                                      placeholder="e.g. How many years of experience do you have?"
+                                    />
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="mt-5 shrink-0 text-muted-foreground hover:text-destructive"
+                                    onClick={() => removeQuestion(qi)}
+                                    aria-label={`Remove question ${qi + 1}`}
+                                  >
+                                    <TrashIcon className="size-4" />
+                                  </Button>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className="shrink-0 text-xs text-muted-foreground">
+                                    Type:
+                                  </span>
+                                  <div className="flex gap-1">
+                                    {(["SINGLE", "MULTIPLE"] as const).map((type) => (
+                                      <Button
+                                        key={type}
+                                        type="button"
+                                        variant="outline"
+                                        aria-pressed={question.type === type}
+                                        onClick={() => updateQuestion(qi, "type", type)}
+                                        className={cn(
+                                          "font-medium transition-colors",
+                                          question.type === type
+                                            ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground"
+                                            : "border-border bg-background text-muted-foreground hover:border-foreground/40",
+                                        )}
+                                      >
+                                        {type === "SINGLE"
+                                          ? "Single choice"
+                                          : "Multiple choice"}
+                                      </Button>
+                                    ))}
+                                  </div>
+                                </div>
+                                <div className="flex flex-col gap-2">
+                                  <span className="text-xs text-muted-foreground">Options</span>
+                                  {question.options.map((option, oi) => (
+                                    <div key={oi} className="flex items-center gap-2">
+                                      <Input
+                                        value={option.text}
+                                        maxLength={100}
+                                        onChange={(e) =>
+                                          updateOption(qi, oi, e.target.value)
+                                        }
+                                        placeholder={`Option ${oi + 1}`}
+                                      />
+                                      {question.options.length > 2 && (
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="icon"
+                                          className="shrink-0 text-muted-foreground hover:text-destructive"
+                                          onClick={() => removeOption(qi, oi)}
+                                          aria-label={`Remove option ${oi + 1} of question ${qi + 1}`}
+                                        >
+                                          <XIcon className="size-3.5" />
+                                        </Button>
+                                      )}
+                                    </div>
+                                  ))}
+                                  {question.options.length < 10 && (
+                                    <Button
+                                      type="button"
+                                      variant="ghost"
+                                      className="self-start"
+                                      onClick={() => addOption(qi)}
+                                    >
+                                      <PlusCircleIcon data-icon="inline-start" />
+                                      Add option
+                                    </Button>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="self-start"
+                              onClick={addQuestion}
+                              disabled={questionsDraft.length >= 20}
+                            >
+                              <PlusCircleIcon data-icon="inline-start" />
+                              Add question
+                            </Button>
+                          </div>
+                        )}
+                        {questionsError && (
+                          <p className="text-sm text-destructive">{questionsError}</p>
+                        )}
+                      </div>
                       {editError && (
                         <p role="alert" className="text-sm text-destructive">{editError}</p>
                       )}
@@ -867,7 +921,7 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                         >
                           Cancel
                         </Button>
-                        <Button type="submit" disabled={isEditSubmitting}>
+                        <Button type="submit" disabled={isEditSubmitting || questionsLoading}>
                           {isEditSubmitting ? "Saving…" : "Save changes"}
                         </Button>
                       </div>
@@ -902,10 +956,13 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                             dangerouslySetInnerHTML={{ __html: listing.description }}
                           />
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
-                            <p className="text-xs text-muted-foreground">
+                            <Link
+                              href={`/recruiter/all?job=${encodeURIComponent(listing.id)}`}
+                              className="text-xs text-muted-foreground hover:text-primary hover:underline"
+                            >
                               {listing._count.applications}{" "}
                               {listing._count.applications === 1 ? "application" : "applications"}
-                            </p>
+                            </Link>
                             {listing._count.screeningQuestions > 0 && (
                               <>
                                 <span className="text-xs text-muted-foreground">·</span>
@@ -981,34 +1038,11 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                             <CopySimpleIcon />
                           </Button>}
                           <Button
-                            variant={isRequirementsOpen ? "default" : "outline"}
-                            onClick={() => {
-                              if (isRequirementsOpen) {
-                                closeRequirementsPanel();
-                              } else {
-                                openRequirementsPanel(listing.id);
-                              }
-                            }}
-                          >
-                            <ListChecksIcon data-icon="inline-start" />
-                            {isRequirementsOpen ? "Close" : "Requirements"}
-                          </Button>
-                          <Button
-                            variant={isQuestionsOpen ? "default" : "outline"}
-                            onClick={() => {
-                              if (isQuestionsOpen) {
-                                closeQuestionsPanel();
-                              } else {
-                                openQuestionsPanel(listing.id);
-                              }
-                            }}
-                          >
-                            <ListBulletsIcon data-icon="inline-start" />
-                            {isQuestionsOpen ? "Close" : "Questions"}
-                          </Button>
-                          <Button
                             variant="outline"
                             onClick={() => {
+                              setQuestionsError(null);
+                              setQuestionsDraft([]);
+                              setQuestionsLoading(true);
                               setEditState(toEditState(listing));
                               setEditError(null);
                             }}
@@ -1027,242 +1061,6 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                           </Button>
                         </div>
                       </div>
-
-                      {/* ── Requirements accordion ── */}
-                      {isRequirementsOpen && (
-                        <div className="flex flex-col gap-4 border-t pt-4">
-                          <div>
-                            <p className="text-sm font-medium">Edit Requirements</p>
-                            <p className="text-xs leading-relaxed text-muted-foreground mt-1">
-                              Each requirement is a pill the AI scores against. Must
-                              have carries more weight than Nice to have. A condition
-                              is asked as a Yes/No question and does not affect the
-                              score.
-                            </p>
-                          </div>
-
-                          <div className="grid max-w-5xl grid-cols-1 lg:grid-cols-2 gap-6">
-                            <div className="flex flex-col gap-4">
-                              <RequirementsEditor
-                                value={requirementsDraft}
-                                onChange={setRequirementsDraft}
-                                disabled={requirementsSaving}
-                              />
-                            </div>
-
-                            <div className="flex flex-col gap-3">
-                              <p className="text-xs font-medium text-muted-foreground">
-                                Preview &mdash; how it looks to applicants
-                              </p>
-                              <div className="box-in border bg-muted/10 p-4">
-                                {(() => {
-                                  const previewData: RequirementPillData[] = requirementsDraft
-                                    .filter((r) => !r.isCondition && r.text.trim())
-                                    .map((r, i) => ({
-                                      id: `preview-${i}`,
-                                      text: r.text,
-                                      kind: r.kind,
-                                      interpretation: r.interpretation || null,
-                                    }));
-                                  return (
-                                    <RequirementPills
-                                      requirements={previewData}
-                                      emptyLabel="No requirements added yet."
-                                    />
-                                  );
-                                })()}
-                              </div>
-                            </div>
-                          </div>
-
-                          {requirementsError && (
-                            <p className="text-sm text-destructive">
-                              {requirementsError}
-                            </p>
-                          )}
-
-                          <div className="flex justify-end gap-2 pt-1">
-                            <Button
-                              type="button"
-                              variant="outline"
-                             
-                              onClick={closeRequirementsPanel}
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              type="button"
-                             
-                              onClick={handleSaveRequirements}
-                              disabled={requirementsSaving}
-                            >
-                              {requirementsSaving
-                                ? "Saving…"
-                                : "Save requirements"}
-                            </Button>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* ── Questions accordion ── */}
-                      {isQuestionsOpen && (
-                        <div className="flex flex-col gap-4 border-t pt-4">
-                          <div className="flex items-center justify-between">
-                            <p className="text-sm font-medium">Screening Questions</p>
-                          </div>
-
-                          {questionsLoading ? (
-                            <div className="flex items-center gap-2 py-6 text-sm text-muted-foreground">
-                              <SpinnerGapIcon className="size-4 animate-spin" />
-                              Loading…
-                            </div>
-                          ) : (
-                            <>
-                              {questionsDraft.length === 0 && (
-                                <p className="text-sm text-muted-foreground py-2">
-                                  No questions yet. Add your first screening question below.
-                                </p>
-                              )}
-
-                              {questionsDraft.map((q, qi) => (
-                                <div
-                                  key={qi}
-                                  className="box-in border bg-muted/30 p-4 flex flex-col gap-3"
-                                >
-                                  <div className="flex items-start gap-2">
-                                    <div className="flex-1 flex flex-col gap-2">
-                                      <Label className="text-xs text-muted-foreground">
-                                        Question {qi + 1}
-                                      </Label>
-                                      <Input
-                                        value={q.text}
-                                        onChange={(e) =>
-                                          updateQuestion(qi, "text", e.target.value)
-                                        }
-                                        placeholder="e.g. How many years of experience do you have?"
-                                       
-                                      />
-                                    </div>
-                                    <Button
-                                      type="button"
-                                      variant="ghost"
-                                      size="icon"
-                                      className="shrink-0 mt-5 text-muted-foreground hover:text-destructive"
-                                      onClick={() => removeQuestion(qi)}
-                                      aria-label={`Remove question ${qi + 1}`}
-                                    >
-                                      <TrashIcon className="size-4" />
-                                    </Button>
-                                  </div>
-
-                                  {/* Type toggle */}
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-xs text-muted-foreground shrink-0">
-                                      Type:
-                                    </span>
-                                    <div className="flex gap-1">
-                                      {(["SINGLE", "MULTIPLE"] as const).map((t) => (
-                                        <Button
-                                          key={t}
-                                          type="button"
-                                          variant="outline"
-                                          aria-pressed={q.type === t}
-                                          onClick={() => updateQuestion(qi, "type", t)}
-                                          className={cn(
-                                            "font-medium transition-colors",
-                                            q.type === t
-                                              ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 hover:text-primary-foreground"
-                                              : "bg-background text-muted-foreground border-border hover:border-foreground/40",
-                                          )}
-                                        >
-                                          {t === "SINGLE" ? "Single choice" : "Multiple choice"}
-                                        </Button>
-                                      ))}
-                                    </div>
-                                  </div>
-
-                                  {/* Options */}
-                                  <div className="flex flex-col gap-2">
-                                    <span className="text-xs text-muted-foreground">Options</span>
-                                    {q.options.map((opt, oi) => (
-                                      <div key={oi} className="flex items-center gap-2">
-                                        <Input
-                                          value={opt.text}
-                                          maxLength={100}
-                                          onChange={(e) =>
-                                            updateOption(qi, oi, e.target.value)
-                                          }
-                                          placeholder={`Option ${oi + 1}`}
-                                         
-                                        />
-                                        {q.options.length > 2 && (
-                                          <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="icon"
-                                            className="shrink-0 text-muted-foreground hover:text-destructive"
-                                            onClick={() => removeOption(qi, oi)}
-                                            aria-label={`Remove option ${oi + 1} of question ${qi + 1}`}
-                                          >
-                                            <XIcon className="size-3.5" />
-                                          </Button>
-                                        )}
-                                      </div>
-                                    ))}
-                                    {q.options.length < 10 && (
-                                      <Button
-                                        type="button"
-                                        variant="ghost"
-                                       
-                                        className="self-start"
-                                        onClick={() => addOption(qi)}
-                                      >
-                                        <PlusCircleIcon data-icon="inline-start" />
-                                        Add option
-                                      </Button>
-                                    )}
-                                  </div>
-                                </div>
-                              ))}
-
-                              <Button
-                                type="button"
-                                variant="outline"
-                               
-                                className="self-start"
-                                onClick={addQuestion}
-                                disabled={questionsDraft.length >= 20}
-                              >
-                                <PlusCircleIcon data-icon="inline-start" />
-                                Add question
-                              </Button>
-
-                              {questionsError && (
-                                <p className="text-sm text-destructive">{questionsError}</p>
-                              )}
-
-                              <div className="flex justify-end gap-2 pt-1">
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                 
-                                  onClick={closeQuestionsPanel}
-                                >
-                                  Cancel
-                                </Button>
-                                <Button
-                                  type="button"
-                                 
-                                  onClick={handleSaveQuestions}
-                                  disabled={questionsSaving}
-                                >
-                                  {questionsSaving ? "Saving…" : "Save questions"}
-                                </Button>
-                              </div>
-                            </>
-                          )}
-                        </div>
-                      )}
                     </>
                   )}
                 </CardContent>
