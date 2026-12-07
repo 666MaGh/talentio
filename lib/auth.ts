@@ -1,3 +1,4 @@
+import { isDemoAccountEmail } from "@/lib/demo-account";
 import { CHALLENGE_COOKIE, verifyPasskeyLogin } from "@/lib/passkeys";
 import { passkeyLoginDeps } from "@/lib/passkeys.server";
 import { prisma } from "@/lib/prisma";
@@ -61,8 +62,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       if (user) {
         token.id = user.id;
         token.role = (user as { role?: string }).role;
+        // Which account this is, decided by the sign-in and then carried in the
+        // signed token. The middleware refuses writes for the demo session, and
+        // it has no database to ask.
+        token.demo = isDemoAccountEmail(user.email);
         return token;
       }
+
+      // Recomputing on every request keeps cookies issued before the demo flag
+      // existed from signing in without it.
+      token.demo = isDemoAccountEmail(token.email);
 
       // A cookie outlives the account it names: without this check the header
       // says "signed in" while every page redirects to /login. Returning null

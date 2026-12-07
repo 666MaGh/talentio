@@ -1,4 +1,6 @@
 import { createHash } from "crypto";
+import { DemoReadOnlyError } from "@/lib/demo-account";
+import { isDemoTenantId } from "@/lib/demo";
 import logger from "@/lib/logger";
 import {
   assertWithinCap,
@@ -604,6 +606,13 @@ export async function evaluateApplication(params: {
   promptSnapshot: string;
   provenance: EvaluationProvenance;
 }> {
+  // Scoring the demo organisation would spend real money on a fictional
+  // applicant, and the demo is open to anyone. Refused here as well as at the
+  // routes, because the queue reaches this too.
+  if (await isDemoTenantId(params.tenantId)) {
+    throw new DemoReadOnlyError("The demo organisation is not scored.");
+  }
+
   const provider = (process.env.AI_PROVIDER ?? "mock").toLowerCase();
   logger.info({ provider }, "AI: selected evaluation provider");
 

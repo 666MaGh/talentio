@@ -1,29 +1,74 @@
-import DemoDashboard from "@/components/demo/demo-dashboard";
-import { loadDashboardData } from "@/lib/dashboard-data";
-import { getDemoTenant } from "@/lib/demo";
-import { notFound } from "next/navigation";
+import SignOutButton from "@/app/recruiter/SignOutButton";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { auth } from "@/lib/auth";
+import { DEMO_EMAIL, isDemoAccountEmail } from "@/lib/demo-account";
+import { getActiveTenant } from "@/lib/tenant";
+import Link from "next/link";
+import StartDemoButton from "./StartDemoButton";
 
 export const metadata = {
-  title: "Demo — Dashboard",
+  title: "Demo",
 };
 
 /**
- * The recruiter dashboard for the demo organisation, rendered read-only. It
- * reuses the signed-in dashboard's component and data, so it cannot drift from
- * what a recruiter really sees.
+ * The way into the demo: there is no separate demo application, only this door
+ * into the real one, where the demo session may read everything and save
+ * nothing.
  */
-export default async function DemoDashboardPage() {
-  const tenant = await getDemoTenant();
-  if (!tenant) notFound();
-
-  const data = await loadDashboardData(tenant.id);
+export default async function DemoPage() {
+  const session = await auth();
+  const signedInAsDemo = isDemoAccountEmail(session?.user?.email);
+  const active = signedInAsDemo ? await getActiveTenant() : null;
 
   return (
-    <DemoDashboard
-      {...data}
-      role={undefined}
-      isSuperAdmin={false}
-      tenantSlug={tenant.slug}
-    />
+    <main className="flex flex-1 items-center justify-center p-8">
+      <div className="flex w-full max-w-md flex-col gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>See it with real data</CardTitle>
+            <CardDescription>
+              You get a real account in a demo organisation, with listings,
+              applicants, scores and mail already in it. Walk the whole flow —
+              nothing you do is saved.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3">
+            {signedInAsDemo ? (
+              <>
+                <p className="text-sm text-muted-foreground">
+                  You are already signed in as{" "}
+                  <span className="text-foreground">{DEMO_EMAIL}</span>.
+                </p>
+                <Button asChild className="w-full">
+                  <Link href={active ? "/recruiter" : "/login"}>
+                    Continue to the demo
+                  </Link>
+                </Button>
+                <SignOutButton />
+              </>
+            ) : (
+              <>
+                <StartDemoButton />
+                <p className="text-sm text-muted-foreground">
+                  The demo stays read-only, and it never sends mail. Want your
+                  own?{" "}
+                  <Link href="/signup" className="text-foreground underline">
+                    Create an account
+                  </Link>
+                  .
+                </p>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </main>
   );
 }

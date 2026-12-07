@@ -1,5 +1,6 @@
 import { EmailType } from "@/generated/client";
 import { evaluateApplication, findingsToList } from "@/lib/ai";
+import { DemoReadOnlyError } from "@/lib/demo-account";
 import { LlmBlockedError } from "@/lib/llm-billing";
 import { sendApplicationEmail } from "@/lib/email";
 import { inngest } from "@/lib/inngest";
@@ -104,10 +105,15 @@ export const analyzeApplication = inngest.createFunction(
         });
         return { result, promptSnapshot, provenance };
       } catch (error) {
-        // Out of AI budget: not a failure worth retrying. Leave the Application
-        // unscored so a recruiter can see it on the Board and act on it.
+        // Out of AI budget, or the demo organisation: neither is a failure
+        // worth retrying. Leave the Application unscored so a recruiter can see
+        // it on the Board and act on it.
         if (error instanceof LlmBlockedError) {
           logger.warn({ applicationId, tenantId: application.tenantId }, "Pipeline: AI cap reached — application left unscored");
+          return null;
+        }
+        if (error instanceof DemoReadOnlyError) {
+          logger.info({ applicationId }, "Pipeline: demo organisation — application left unscored");
           return null;
         }
         logger.error({ applicationId, step: "ai-evaluate", error }, "Pipeline: step failed");
@@ -399,6 +405,10 @@ export async function runEvaluationPipelineDirect(applicationId: string): Promis
       "Pipeline: direct evaluation complete",
     );
   } catch (error) {
+    if (error instanceof DemoReadOnlyError) {
+      logger.info({ applicationId }, "Pipeline: demo organisation — left unscored");
+      return;
+    }
     if (error instanceof LlmBlockedError) {
       logger.warn({ applicationId, tenantId: error.tenantId }, "Pipeline: AI cap reached — application left unscored");
       return;

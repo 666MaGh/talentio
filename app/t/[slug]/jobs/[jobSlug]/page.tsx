@@ -1,3 +1,4 @@
+import { DEMO_TENANT_SLUG } from "@/lib/demo";
 import { publicJobWhere } from "@/lib/job-visibility";
 import { prisma } from "@/lib/prisma";
 import { sanitizeRichText } from "@/lib/sanitize-html";
@@ -102,6 +103,7 @@ export default async function JobApplyPage({
         job={{ ...job, description: sanitizeRichText(job.description) }}
         companyName={tenant.name}
         companyDescription={tenant.companyDescription}
+        applicationsOpen={tenant.slug !== DEMO_TENANT_SLUG}
         supportEmail={process.env.SUPPORT_EMAIL || "example-support@email.com"}
         requirements={requirementsForForm}
         conditions={conditions.map((condition) => ({

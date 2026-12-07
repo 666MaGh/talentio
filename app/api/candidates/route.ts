@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { PRIVACY_POLICY_VERSION } from "@/lib/brand";
+import { isDemoTenantId } from "@/lib/demo";
 import { inngest } from "@/lib/inngest";
 import { publicJobWhere } from "@/lib/job-visibility";
 import logger from "@/lib/logger";
@@ -172,6 +173,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "This job listing is no longer accepting applications." },
         { status: 400 },
+      );
+    }
+
+    // The demo organisation is open to everyone and its listings are fictional,
+    // so an application to one would be a real write to it — and it would start
+    // a mail and a scoring run. The public form says so before anyone fills it in.
+    if (await isDemoTenantId(job.tenantId)) {
+      return NextResponse.json(
+        { error: "This is the demo. Applications are turned off here." },
+        { status: 403 },
       );
     }
 

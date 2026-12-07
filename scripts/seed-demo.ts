@@ -2,18 +2,21 @@
  * Seeds the public demo organisation.
  *
  * The demo is a normal tenant: it has a slug, jobs, applications, requirements
- * and evaluations like any other. What makes it a demo is that nobody is a
- * member of it, so it never shows up in anyone's tenant switcher — it exists
- * purely to be looked at.
+ * and evaluations like any other. Its one member is the published demo account
+ * (lib/demo-account.ts), who is an ADMIN so a visitor can walk the whole flow.
+ * That account sees this organisation and no other, and every write it makes is
+ * refused by middleware.ts.
  *
- * Idempotent: if the demo tenant already exists the script does nothing, so it
- * is safe to run on every container start.
+ * Idempotent: the tenant and its contents are seeded once, and the demo account
+ * is brought back in step on every run. Safe to run on every container start.
  *
  * Run with: npx tsx scripts/seed-demo.ts
  */
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import "dotenv/config";
+import bcrypt from "bcryptjs";
 import { PrismaClient } from "../generated/client";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "../lib/demo-account";
 
 const dbUrl = process.env.DATABASE_URL ?? "file:./dev.db";
 const adapter = new PrismaBetterSqlite3({ url: dbUrl });
@@ -530,6 +533,30 @@ function listsFor(
   };
 }
 
+/**
+ * The published demo account, as a member of the demo organisation.
+ *
+ * The password is rewritten on every run, so DEMO_PASSWORD is the one source of
+ * truth for it and rotating the value in the environment is enough.
+ */
+async function ensureDemoAccount(tenantId: string) {
+  const password = await bcrypt.hash(DEMO_PASSWORD, 10);
+  const user = await prisma.user.upsert({
+    where: { email: DEMO_EMAIL },
+    update: { password },
+    create: { email: DEMO_EMAIL, password, role: "ADMIN" },
+    select: { id: true },
+  });
+
+  await prisma.membership.upsert({
+    where: { tenantId_userId: { tenantId, userId: user.id } },
+    update: { role: "ADMIN" },
+    create: { tenantId, userId: user.id, role: "ADMIN" },
+  });
+
+  console.log(`✅ Demo account ready:     ${DEMO_EMAIL} (ADMIN of /t/${DEMO_SLUG})`);
+}
+
 async function main() {
   const existing = await prisma.tenant.findUnique({
     where: { slug: DEMO_SLUG },
@@ -537,6 +564,7 @@ async function main() {
   });
   if (existing) {
     console.log(`─ Demo tenant already exists, skipping: /t/${DEMO_SLUG}`);
+    await ensureDemoAccount(existing.id);
     return;
   }
 
@@ -549,6 +577,8 @@ async function main() {
     select: { id: true },
   });
   console.log(`✅ Seeded demo tenant:     Nordlys Studio (/t/${DEMO_SLUG})`);
+
+  await ensureDemoAccount(tenant.id);
 
   let applicationCount = 0;
 

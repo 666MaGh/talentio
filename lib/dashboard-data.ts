@@ -2,8 +2,8 @@ import { MICRO, monthUsage, getPlatformSettings, resolvePricing } from "@/lib/ll
 import { prisma } from "@/lib/prisma";
 
 /**
- * Everything the dashboard shows for one organisation. Shared by the signed-in
- * dashboard and the read-only demo, so both render the same numbers the same way.
+ * Everything the dashboard shows for one organisation. The demo organisation
+ * goes through this too, so the demo cannot show numbers the product does not.
  */
 export async function loadDashboardData(tenantId: string) {
   const now = new Date();
