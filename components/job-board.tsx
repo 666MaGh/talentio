@@ -1,4 +1,6 @@
 import { Badge } from "@/components/ui/badge";
+import { heroImageSources } from "@/lib/hero-image";
+import { publicJobWhere } from "@/lib/job-visibility";
 import { prisma } from "@/lib/prisma";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 import {
@@ -15,7 +17,13 @@ export interface JobBoardTenant {
   name: string;
   slug: string;
   logoUrl?: string | null;
+  heroHeadline?: string | null;
+  heroImageUrl?: string | null;
 }
+
+/** Shown when the organisation has not written its own line. */
+const DEFAULT_HEADLINE =
+  "Explore open roles and find your next opportunity. Every application is reviewed thoughtfully.";
 
 /**
  * The public job board for one tenant. Every link is prefixed with the tenant
@@ -32,9 +40,8 @@ export default async function JobBoard({
   const base = `/t/${tenant.slug}`;
 
   const listings = await prisma.job.findMany({
-    where: {
+    where: publicJobWhere({
       tenantId: tenant.id,
-      isActive: true,
       ...(search
         ? {
             OR: [
@@ -43,7 +50,7 @@ export default async function JobBoard({
             ],
           }
         : {}),
-    },
+    }),
     orderBy: { createdAt: "desc" },
     select: {
       id: true,
@@ -59,51 +66,75 @@ export default async function JobBoard({
     description: sanitizeRichText(listing.description),
   }));
 
+  const hero = tenant.heroImageUrl ? heroImageSources(tenant.heroImageUrl) : null;
+
   return (
     <div className="flex min-h-[89vh] flex-col bg-background">
 
-      {/* Hero */}
+      {/* Hero: the company image fills the section, and the text sits on a frosted glass card over it. */}
       <section className="relative overflow-hidden border-b border-border bg-linear-to-br from-background via-muted/30 to-background">
-        {/* Decorative grid */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right,currentColor 1px,transparent 1px),linear-gradient(to bottom,currentColor 1px,transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-        {/* Decorative blobs */}
-        <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-primary/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-16 -left-16 size-72 rounded-full bg-primary/5 blur-3xl" />
-
-        <div className="relative mx-auto max-w-5xl px-6 py-16 sm:py-20 flex flex-col gap-5">
-          {tenant.logoUrl && (
-            <Image
-              src={tenant.logoUrl}
-              alt={`${tenant.name} logo`}
-              width={64}
-              height={64}
-              className="size-16 rounded-lg object-contain"
-              priority
-              unoptimized
+        {hero ? (
+          <>
+            {/* A stored image is served at each width, so the browser picks the smallest that fits. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={hero.src}
+              srcSet={hero.srcSet}
+              sizes="100vw"
+              alt=""
+              className="pointer-events-none absolute inset-0 size-full object-cover"
             />
-          )}
-          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1 text-xs font-medium text-primary">
-            <BriefcaseIcon className="size-3.5" weight="fill" />
-            We&apos;re hiring
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-linear-to-b from-background/10 via-background/25 to-background/70"
+            />
+          </>
+        ) : (
+          <>
+            {/* Decorative grid */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-[0.03]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(to right,currentColor 1px,transparent 1px),linear-gradient(to bottom,currentColor 1px,transparent 1px)",
+                backgroundSize: "40px 40px",
+              }}
+            />
+            {/* Warm orange glow on a muted gray base, shown until the organisation uploads its own image. */}
+            <div className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-[oklch(72%_0.13_50/0.35)] blur-3xl dark:bg-[oklch(60%_0.11_50/0.22)]" />
+            <div className="pointer-events-none absolute -bottom-16 -left-16 size-72 rounded-full bg-[oklch(80%_0.06_60/0.4)] blur-3xl dark:bg-[oklch(45%_0.04_60/0.3)]" />
+          </>
+        )}
+
+        <div className="relative mx-auto flex max-w-6xl px-4 py-16 sm:py-24 md:px-6">
+          <div className="box flex w-full max-w-xl flex-col gap-5 p-6 [--outer-radius:2rem] [--padding:1.5rem] border border-white/60 bg-card/70 backdrop-blur-xl backdrop-saturate-150 supports-backdrop-filter:bg-card/55 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_30px_60px_-30px_rgb(0_0_0/0.35)] dark:border-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_30px_60px_-30px_rgb(0_0_0/0.6)]">
+            {tenant.logoUrl && (
+              <Image
+                src={tenant.logoUrl}
+                alt={`${tenant.name} logo`}
+                width={64}
+                height={64}
+                className="size-16 rounded-lg object-contain"
+                priority
+                unoptimized
+              />
+            )}
+            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1 text-xs font-medium text-primary">
+              <BriefcaseIcon className="size-3.5" weight="fill" />
+              We&apos;re hiring
+            </div>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground">
+              <span className="text-primary">{tenant.name}</span>
+            </h1>
+            <p className="max-w-md text-base text-foreground/80 leading-relaxed">
+              {tenant.heroHeadline ?? DEFAULT_HEADLINE}
+            </p>
           </div>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground">
-            <span className="text-primary">{tenant.name}</span>
-          </h1>
-          <p className="max-w-md text-base text-muted-foreground leading-relaxed">
-            Explore open roles and find your next opportunity. Every application is reviewed thoughtfully.
-          </p>
         </div>
       </section>
 
       <main className="flex-1">
-        <div className="mx-auto max-w-5xl px-6 py-8 flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-8">
+        <div className="mx-auto max-w-6xl px-4 py-8 md:px-6 flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-8">
 
         {/* Left — search + listings */}
         <div className="flex-1 min-w-0">

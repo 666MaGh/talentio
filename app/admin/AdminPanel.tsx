@@ -18,7 +18,7 @@ import { useState } from "react";
 
 type Props = {
   currentUserId: string;
-  tenant: { name: string; slug: string; primaryColor: string | null; logoUrl: string | null; companyDescription: string; toneDescription: string };
+  tenant: { name: string; slug: string; primaryColor: string | null; logoUrl: string | null; heroHeadline: string; heroImageUrl: string | null; companyDescription: string; toneDescription: string };
   isSuperAdmin: boolean;
   aiUsage: { enabled: boolean; calls: number; tokens: number; billedUsd: number; capUsd: number };
   initialUsers: User[];

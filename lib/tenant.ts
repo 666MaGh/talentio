@@ -27,6 +27,7 @@ export interface ActiveTenant {
     logoUrl: string | null;
     primaryColor: string | null;
     companyDescription: string | null;
+    heroHeadline: string | null;
     toneDescription: string | null;
   };
   membership: {
@@ -82,7 +83,7 @@ export async function getActiveTenant(): Promise<ActiveTenant | null> {
       id: true,
       role: true,
       tenant: {
-        select: { id: true, name: true, slug: true, logoUrl: true, primaryColor: true, companyDescription: true, toneDescription: true },
+        select: { id: true, name: true, slug: true, logoUrl: true, primaryColor: true, companyDescription: true, heroHeadline: true, toneDescription: true },
       },
     },
   });

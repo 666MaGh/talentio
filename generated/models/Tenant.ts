@@ -46,6 +46,8 @@ export type TenantMinAggregateOutputType = {
   logoUrl: string | null
   primaryColor: string | null
   companyDescription: string | null
+  heroHeadline: string | null
+  heroImageUrl: string | null
   toneDescription: string | null
   llmMultiplier: number | null
   llmCapMicroUsd: bigint | null
@@ -60,6 +62,8 @@ export type TenantMaxAggregateOutputType = {
   logoUrl: string | null
   primaryColor: string | null
   companyDescription: string | null
+  heroHeadline: string | null
+  heroImageUrl: string | null
   toneDescription: string | null
   llmMultiplier: number | null
   llmCapMicroUsd: bigint | null
@@ -74,6 +78,8 @@ export type TenantCountAggregateOutputType = {
   logoUrl: number
   primaryColor: number
   companyDescription: number
+  heroHeadline: number
+  heroImageUrl: number
   toneDescription: number
   llmMultiplier: number
   llmCapMicroUsd: number
@@ -100,6 +106,8 @@ export type TenantMinAggregateInputType = {
   logoUrl?: true
   primaryColor?: true
   companyDescription?: true
+  heroHeadline?: true
+  heroImageUrl?: true
   toneDescription?: true
   llmMultiplier?: true
   llmCapMicroUsd?: true
@@ -114,6 +122,8 @@ export type TenantMaxAggregateInputType = {
   logoUrl?: true
   primaryColor?: true
   companyDescription?: true
+  heroHeadline?: true
+  heroImageUrl?: true
   toneDescription?: true
   llmMultiplier?: true
   llmCapMicroUsd?: true
@@ -128,6 +138,8 @@ export type TenantCountAggregateInputType = {
   logoUrl?: true
   primaryColor?: true
   companyDescription?: true
+  heroHeadline?: true
+  heroImageUrl?: true
   toneDescription?: true
   llmMultiplier?: true
   llmCapMicroUsd?: true
@@ -229,6 +241,8 @@ export type TenantGroupByOutputType = {
   logoUrl: string | null
   primaryColor: string | null
   companyDescription: string | null
+  heroHeadline: string | null
+  heroImageUrl: string | null
   toneDescription: string | null
   llmMultiplier: number | null
   llmCapMicroUsd: bigint | null
@@ -266,6 +280,8 @@ export type TenantWhereInput = {
   logoUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   primaryColor?: Prisma.StringNullableFilter<"Tenant"> | string | null
   companyDescription?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  heroHeadline?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  heroImageUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   toneDescription?: Prisma.StringNullableFilter<"Tenant"> | string | null
   llmMultiplier?: Prisma.FloatNullableFilter<"Tenant"> | number | null
   llmCapMicroUsd?: Prisma.BigIntNullableFilter<"Tenant"> | bigint | number | null
@@ -287,6 +303,8 @@ export type TenantOrderByWithRelationInput = {
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   primaryColor?: Prisma.SortOrderInput | Prisma.SortOrder
   companyDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  heroHeadline?: Prisma.SortOrderInput | Prisma.SortOrder
+  heroImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   toneDescription?: Prisma.SortOrderInput | Prisma.SortOrder
   llmMultiplier?: Prisma.SortOrderInput | Prisma.SortOrder
   llmCapMicroUsd?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -311,6 +329,8 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   logoUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   primaryColor?: Prisma.StringNullableFilter<"Tenant"> | string | null
   companyDescription?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  heroHeadline?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  heroImageUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   toneDescription?: Prisma.StringNullableFilter<"Tenant"> | string | null
   llmMultiplier?: Prisma.FloatNullableFilter<"Tenant"> | number | null
   llmCapMicroUsd?: Prisma.BigIntNullableFilter<"Tenant"> | bigint | number | null
@@ -332,6 +352,8 @@ export type TenantOrderByWithAggregationInput = {
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   primaryColor?: Prisma.SortOrderInput | Prisma.SortOrder
   companyDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  heroHeadline?: Prisma.SortOrderInput | Prisma.SortOrder
+  heroImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   toneDescription?: Prisma.SortOrderInput | Prisma.SortOrder
   llmMultiplier?: Prisma.SortOrderInput | Prisma.SortOrder
   llmCapMicroUsd?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -354,6 +376,8 @@ export type TenantScalarWhereWithAggregatesInput = {
   logoUrl?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   primaryColor?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   companyDescription?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  heroHeadline?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  heroImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   toneDescription?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   llmMultiplier?: Prisma.FloatNullableWithAggregatesFilter<"Tenant"> | number | null
   llmCapMicroUsd?: Prisma.BigIntNullableWithAggregatesFilter<"Tenant"> | bigint | number | null
@@ -368,6 +392,8 @@ export type TenantCreateInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -389,6 +415,8 @@ export type TenantUncheckedCreateInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -410,6 +438,8 @@ export type TenantUpdateInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -431,6 +461,8 @@ export type TenantUncheckedUpdateInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -452,6 +484,8 @@ export type TenantCreateManyInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -466,6 +500,8 @@ export type TenantUpdateManyMutationInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -480,6 +516,8 @@ export type TenantUncheckedUpdateManyInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -494,6 +532,8 @@ export type TenantCountOrderByAggregateInput = {
   logoUrl?: Prisma.SortOrder
   primaryColor?: Prisma.SortOrder
   companyDescription?: Prisma.SortOrder
+  heroHeadline?: Prisma.SortOrder
+  heroImageUrl?: Prisma.SortOrder
   toneDescription?: Prisma.SortOrder
   llmMultiplier?: Prisma.SortOrder
   llmCapMicroUsd?: Prisma.SortOrder
@@ -513,6 +553,8 @@ export type TenantMaxOrderByAggregateInput = {
   logoUrl?: Prisma.SortOrder
   primaryColor?: Prisma.SortOrder
   companyDescription?: Prisma.SortOrder
+  heroHeadline?: Prisma.SortOrder
+  heroImageUrl?: Prisma.SortOrder
   toneDescription?: Prisma.SortOrder
   llmMultiplier?: Prisma.SortOrder
   llmCapMicroUsd?: Prisma.SortOrder
@@ -527,6 +569,8 @@ export type TenantMinOrderByAggregateInput = {
   logoUrl?: Prisma.SortOrder
   primaryColor?: Prisma.SortOrder
   companyDescription?: Prisma.SortOrder
+  heroHeadline?: Prisma.SortOrder
+  heroImageUrl?: Prisma.SortOrder
   toneDescription?: Prisma.SortOrder
   llmMultiplier?: Prisma.SortOrder
   llmCapMicroUsd?: Prisma.SortOrder
@@ -677,6 +721,8 @@ export type TenantCreateWithoutLlmUsageInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -697,6 +743,8 @@ export type TenantUncheckedCreateWithoutLlmUsageInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -733,6 +781,8 @@ export type TenantUpdateWithoutLlmUsageInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -753,6 +803,8 @@ export type TenantUncheckedUpdateWithoutLlmUsageInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -773,6 +825,8 @@ export type TenantCreateWithoutMembershipsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -793,6 +847,8 @@ export type TenantUncheckedCreateWithoutMembershipsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -829,6 +885,8 @@ export type TenantUpdateWithoutMembershipsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -849,6 +907,8 @@ export type TenantUncheckedUpdateWithoutMembershipsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -869,6 +929,8 @@ export type TenantCreateWithoutJobsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -889,6 +951,8 @@ export type TenantUncheckedCreateWithoutJobsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -925,6 +989,8 @@ export type TenantUpdateWithoutJobsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -945,6 +1011,8 @@ export type TenantUncheckedUpdateWithoutJobsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -965,6 +1033,8 @@ export type TenantCreateWithoutApplicationsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -985,6 +1055,8 @@ export type TenantUncheckedCreateWithoutApplicationsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -1021,6 +1093,8 @@ export type TenantUpdateWithoutApplicationsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1041,6 +1115,8 @@ export type TenantUncheckedUpdateWithoutApplicationsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1061,6 +1137,8 @@ export type TenantCreateWithoutEvaluationsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -1081,6 +1159,8 @@ export type TenantUncheckedCreateWithoutEvaluationsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -1117,6 +1197,8 @@ export type TenantUpdateWithoutEvaluationsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1137,6 +1219,8 @@ export type TenantUncheckedUpdateWithoutEvaluationsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1157,6 +1241,8 @@ export type TenantCreateWithoutSettingsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -1177,6 +1263,8 @@ export type TenantUncheckedCreateWithoutSettingsInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -1213,6 +1301,8 @@ export type TenantUpdateWithoutSettingsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1233,6 +1323,8 @@ export type TenantUncheckedUpdateWithoutSettingsInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1253,6 +1345,8 @@ export type TenantCreateWithoutEmailTemplatesInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -1273,6 +1367,8 @@ export type TenantUncheckedCreateWithoutEmailTemplatesInput = {
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
+  heroHeadline?: string | null
+  heroImageUrl?: string | null
   toneDescription?: string | null
   llmMultiplier?: number | null
   llmCapMicroUsd?: bigint | number | null
@@ -1309,6 +1405,8 @@ export type TenantUpdateWithoutEmailTemplatesInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1329,6 +1427,8 @@ export type TenantUncheckedUpdateWithoutEmailTemplatesInput = {
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroHeadline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  heroImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   toneDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   llmMultiplier?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
   llmCapMicroUsd?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
@@ -1434,6 +1534,8 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   logoUrl?: boolean
   primaryColor?: boolean
   companyDescription?: boolean
+  heroHeadline?: boolean
+  heroImageUrl?: boolean
   toneDescription?: boolean
   llmMultiplier?: boolean
   llmCapMicroUsd?: boolean
@@ -1456,6 +1558,8 @@ export type TenantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   logoUrl?: boolean
   primaryColor?: boolean
   companyDescription?: boolean
+  heroHeadline?: boolean
+  heroImageUrl?: boolean
   toneDescription?: boolean
   llmMultiplier?: boolean
   llmCapMicroUsd?: boolean
@@ -1470,6 +1574,8 @@ export type TenantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   logoUrl?: boolean
   primaryColor?: boolean
   companyDescription?: boolean
+  heroHeadline?: boolean
+  heroImageUrl?: boolean
   toneDescription?: boolean
   llmMultiplier?: boolean
   llmCapMicroUsd?: boolean
@@ -1484,6 +1590,8 @@ export type TenantSelectScalar = {
   logoUrl?: boolean
   primaryColor?: boolean
   companyDescription?: boolean
+  heroHeadline?: boolean
+  heroImageUrl?: boolean
   toneDescription?: boolean
   llmMultiplier?: boolean
   llmCapMicroUsd?: boolean
@@ -1491,7 +1599,7 @@ export type TenantSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "logoUrl" | "primaryColor" | "companyDescription" | "toneDescription" | "llmMultiplier" | "llmCapMicroUsd" | "createdAt" | "updatedAt", ExtArgs["result"]["tenant"]>
+export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "logoUrl" | "primaryColor" | "companyDescription" | "heroHeadline" | "heroImageUrl" | "toneDescription" | "llmMultiplier" | "llmCapMicroUsd" | "createdAt" | "updatedAt", ExtArgs["result"]["tenant"]>
 export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   llmUsage?: boolean | Prisma.Tenant$llmUsageArgs<ExtArgs>
   memberships?: boolean | Prisma.Tenant$membershipsArgs<ExtArgs>
@@ -1532,6 +1640,14 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
      * Company description shown as "About us" on the public job page.
      */
     companyDescription: string | null
+    /**
+     * Sentence under the organisation name on the public job board.
+     */
+    heroHeadline: string | null
+    /**
+     * Banner image at the top of the public job board, as a data URL.
+     */
+    heroImageUrl: string | null
     /**
      * Tone/voice description for AI-generated ad copy, set once by the owner.
      */
@@ -1984,6 +2100,8 @@ export interface TenantFieldRefs {
   readonly logoUrl: Prisma.FieldRef<"Tenant", 'String'>
   readonly primaryColor: Prisma.FieldRef<"Tenant", 'String'>
   readonly companyDescription: Prisma.FieldRef<"Tenant", 'String'>
+  readonly heroHeadline: Prisma.FieldRef<"Tenant", 'String'>
+  readonly heroImageUrl: Prisma.FieldRef<"Tenant", 'String'>
   readonly toneDescription: Prisma.FieldRef<"Tenant", 'String'>
   readonly llmMultiplier: Prisma.FieldRef<"Tenant", 'Float'>
   readonly llmCapMicroUsd: Prisma.FieldRef<"Tenant", 'BigInt'>

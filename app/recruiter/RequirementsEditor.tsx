@@ -91,9 +91,18 @@ export default function RequirementsEditor({
             </Button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground">Weight:</span>
-            <div className="flex gap-1">
+          <div
+            role="group"
+            aria-labelledby={`req-weight-${index}`}
+            className="flex flex-col gap-2"
+          >
+            <span
+              id={`req-weight-${index}`}
+              className="text-xs text-muted-foreground"
+            >
+              Weight
+            </span>
+            <div className="flex flex-wrap gap-2">
               {(["MUST", "NICE"] as const).map((kind) => (
                 <Button
                   key={kind}

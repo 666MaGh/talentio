@@ -1,5 +1,6 @@
 "use client";
 
+import ListingArchive from "./ListingArchive";
 import ListingPublication from "./ListingPublication";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ type Job = {
   expiresAt: string | null;
   startDate: string | null;
   isActive: boolean;
+  archivedAt: string | null;
   createdAt: Date;
   requirements: JobRequirement[];
   _count: { applications: number; screeningQuestions: number };
@@ -72,7 +74,7 @@ type Props = {
   page: number;
   totalPages: number;
   q: string;
-  status: "all" | "active" | "inactive";
+  status: "all" | "active" | "inactive" | "archived";
   tenantSlug: string;
 };
 
@@ -482,28 +484,30 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
 
       {/* Create form */}
       {creating && (
-        <Card className="mb-4 w-full max-w-3xl">
+        <Card className="mb-4 w-full [--padding:1.5rem] [--outer-radius:2rem]">
           <CardHeader>
             <CardDescription>Save the listing, then publish it when it’s ready.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreate} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="jl-title">Title</Label>
-                <Input
-                  id="jl-title"
-                  name="title"
-                  placeholder="e.g. Senior Backend Engineer"
-                  required
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="jl-location">Location</Label>
-                <Input
-                  id="jl-location"
-                  name="location"
-                  placeholder="e.g. Remote / Berlin, DE (optional)"
-                />
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="jl-title">Title</Label>
+                  <Input
+                    id="jl-title"
+                    name="title"
+                    placeholder="e.g. Senior Backend Engineer"
+                    required
+                  />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="jl-location">Location</Label>
+                  <Input
+                    id="jl-location"
+                    name="location"
+                    placeholder="e.g. Remote / Berlin, DE (optional)"
+                  />
+                </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="flex flex-col gap-2">
@@ -609,7 +613,7 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
             />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {(["all", "active", "inactive"] as const).map((s) => (
+            {(["all", "active", "inactive", "archived"] as const).map((s) => (
               <Button
                 key={s}
                 variant={status === s ? "default" : "outline"}
@@ -620,7 +624,13 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                   )
                 }
               >
-                {s === "all" ? "All" : s === "active" ? "Published" : "Unpublished"}
+                {s === "all"
+                  ? "All"
+                  : s === "active"
+                    ? "Published"
+                    : s === "inactive"
+                      ? "Unpublished"
+                      : "Archived"}
               </Button>
             ))}
           </div>
@@ -647,11 +657,17 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
           {listings.map((listing) => {
             const isEditing = editState?.id === listing.id;
             return (
-              <Card key={listing.id} size="sm">
+              <Card
+                key={listing.id}
+                className={cn(
+                  "[--padding:1.25rem] [--outer-radius:1.75rem]",
+                  isEditing && "[--padding:1.5rem] [--outer-radius:2rem]",
+                )}
+              >
                 <CardContent className="flex flex-col gap-3">
                   {isEditing ? (
                     /* ── Edit form ── */
-                    <form onSubmit={handleUpdate} className="flex w-full max-w-3xl flex-col gap-4">
+                    <form onSubmit={handleUpdate} className="flex w-full flex-col gap-4">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-medium">Edit listing</p>
                         <Button
@@ -667,23 +683,25 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                           <XIcon className="size-4" />
                         </Button>
                       </div>
-                      <div className="flex flex-col gap-2">
-                        <Label htmlFor={`edit-title-${listing.id}`}>Title</Label>
-                        <Input
-                          id={`edit-title-${listing.id}`}
-                          name="edit-title"
-                          defaultValue={editState.title}
-                          required
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <Label htmlFor={`edit-location-${listing.id}`}>Location</Label>
-                        <Input
-                          id={`edit-location-${listing.id}`}
-                          name="edit-location"
-                          defaultValue={editState.location}
-                          placeholder="e.g. Remote / Berlin, DE (optional)"
-                        />
+                      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        <div className="flex flex-col gap-2">
+                          <Label htmlFor={`edit-title-${listing.id}`}>Title</Label>
+                          <Input
+                            id={`edit-title-${listing.id}`}
+                            name="edit-title"
+                            defaultValue={editState.title}
+                            required
+                          />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                          <Label htmlFor={`edit-location-${listing.id}`}>Location</Label>
+                          <Input
+                            id={`edit-location-${listing.id}`}
+                            name="edit-location"
+                            defaultValue={editState.location}
+                            placeholder="e.g. Remote / Berlin, DE (optional)"
+                          />
+                        </div>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div className="flex flex-col gap-2">
@@ -824,11 +842,18 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                                     <TrashIcon className="size-4" />
                                   </Button>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                  <span className="shrink-0 text-xs text-muted-foreground">
-                                    Type:
+                                <div
+                                  role="group"
+                                  aria-labelledby={`question-type-${qi}`}
+                                  className="flex flex-col gap-2"
+                                >
+                                  <span
+                                    id={`question-type-${qi}`}
+                                    className="text-xs text-muted-foreground"
+                                  >
+                                    Type
                                   </span>
-                                  <div className="flex gap-1">
+                                  <div className="flex flex-wrap gap-2">
                                     {(["SINGLE", "MULTIPLE"] as const).map((type) => (
                                       <Button
                                         key={type}
@@ -934,15 +959,25 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                           <div className="flex items-center gap-2">
                             <Link
                               href={`/recruiter/jobs/${listing.id}/overview`}
-                              className="truncate text-sm font-medium hover:text-primary hover:underline"
+                              className="truncate text-base font-semibold hover:text-primary hover:underline"
                             >
                               {listing.title}
                             </Link>
                             <Badge
-                              variant={listing.isActive ? "default" : "secondary"}
+                              variant={
+                                listing.archivedAt
+                                  ? "secondary"
+                                  : listing.isActive
+                                    ? "default"
+                                    : "secondary"
+                              }
                               className="shrink-0 text-xs"
                             >
-                              {listing.isActive ? "Published" : "Unpublished"}
+                              {listing.archivedAt
+                                ? "Archived"
+                                : listing.isActive
+                                  ? "Published"
+                                  : "Unpublished"}
                             </Badge>
                           </div>
                           {listing.location && (
@@ -956,13 +991,10 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                             dangerouslySetInnerHTML={{ __html: listing.description }}
                           />
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-0.5">
-                            <Link
-                              href={`/recruiter/all?job=${encodeURIComponent(listing.id)}`}
-                              className="text-xs text-muted-foreground hover:text-primary hover:underline"
-                            >
+                            <p className="text-xs text-muted-foreground">
                               {listing._count.applications}{" "}
                               {listing._count.applications === 1 ? "application" : "applications"}
-                            </Link>
+                            </p>
                             {listing._count.screeningQuestions > 0 && (
                               <>
                                 <span className="text-xs text-muted-foreground">·</span>
@@ -1017,7 +1049,9 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                           <Button asChild>
-                            <Link href={`/recruiter/jobs/${listing.id}`}>
+                            <Link
+                              href={`/recruiter/all?job=${encodeURIComponent(listing.id)}`}
+                            >
                               Applications
                             </Link>
                           </Button>
@@ -1050,7 +1084,16 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                             <PencilSimpleIcon data-icon="inline-start" />
                             Edit
                           </Button>
-                          <ListingPublication id={listing.id} published={listing.isActive} />
+                          {!listing.archivedAt && (
+                            <ListingPublication
+                              id={listing.id}
+                              published={listing.isActive}
+                            />
+                          )}
+                          <ListingArchive
+                            id={listing.id}
+                            archived={Boolean(listing.archivedAt)}
+                          />
                           <Button
                             variant="ghost"
                             onClick={() => handleDelete(listing.id)}

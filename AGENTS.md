@@ -31,7 +31,7 @@ padding minus the border, never below 0 (`app/globals.css`, "Concentric corners"
 
 - Surfaces (cards, panels, tables, columns): `box`, 24px radius, 16px padding, 1px border, so 7px inside. `<Card size="sm">` is 20px / 12px, also 7px inside.
 - A box inside a box (a panel in a card, a kanban card in a column): `box-in`, or `<Card nested>`.
-- Buttons, inputs and selects take their radius from the box they sit in (the `inner` utility; 8px on their own). Never set `rounded-*` on them.
+- Buttons, inputs, selects and textareas share one radius, the card radius (`--box-radius`, 24px). A 40px control renders as a pill. Never set `rounded-*` on them, and never let a control take its own radius from the box it sits in.
 - If a box's padding is not 16px, set it: `[--padding:1.25rem]`. Keep the number equal to the real padding.
 - Do not use `rounded-lg`, `rounded-xl` or `rounded-[var(--radius)]` on a surface; pills, avatars and tiny badges are the only exceptions.
 

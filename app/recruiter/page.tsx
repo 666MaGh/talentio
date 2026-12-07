@@ -20,7 +20,10 @@ export default async function RecruiterPage({
   const editId = typeof sp.edit === "string" ? sp.edit : undefined;
   const creating = !editId && sp.add === "1";
   const q = editId ? "" : (sp.q ?? "").trim();
-  const listingStatus = !editId && (sp.status === "active" || sp.status === "inactive") ? sp.status : "all";
+  const listingStatus =
+    !editId && (sp.status === "active" || sp.status === "inactive" || sp.status === "archived")
+      ? sp.status
+      : "all";
   const listingPage = editId ? 1 : Math.max(1, parseInt(sp.page ?? "1") || 1);
 
   const listingWhere = {
@@ -30,10 +33,12 @@ export default async function RecruiterPage({
       ? { OR: [{ title: { contains: q } }, { location: { contains: q } }] }
       : {}),
     ...(listingStatus === "active"
-      ? { isActive: true }
+      ? { isActive: true, archivedAt: null }
       : listingStatus === "inactive"
-        ? { isActive: false }
-        : {}),
+        ? { isActive: false, archivedAt: null }
+        : listingStatus === "archived"
+          ? { archivedAt: { not: null } }
+          : { archivedAt: null }),
       ...(!isAdmin && currentUserId ? { createdById: currentUserId } : {}),
   };
 
@@ -54,6 +59,7 @@ export default async function RecruiterPage({
         expiresAt: true,
         startDate: true,
         isActive: true,
+        archivedAt: true,
         createdAt: true,
         requirements: {
           orderBy: { order: "asc" },
@@ -79,6 +85,7 @@ export default async function RecruiterPage({
     description: sanitizeRichText(job.description),
     publishedAt: job.publishedAt?.toISOString() ?? null,
     expiresAt: job.expiresAt?.toISOString() ?? null,
+    archivedAt: job.archivedAt?.toISOString() ?? null,
   }));
 
   const listingTotalPages = Math.max(1, Math.ceil(listingTotal / PAGE_SIZE));

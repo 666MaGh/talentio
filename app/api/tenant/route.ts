@@ -51,10 +51,18 @@ export async function PATCH(req: NextRequest) {
     return NextResponse.json({ error: "Invalid body" }, { status: 400 });
   }
 
-  const { name, primaryColor, logoDataUrl, companyDescription, toneDescription } = body as {
+  const {
+    name,
+    primaryColor,
+    logoDataUrl,
+    heroHeadline,
+    companyDescription,
+    toneDescription,
+  } = body as {
     name?: unknown;
     primaryColor?: unknown;
     logoDataUrl?: unknown;
+    heroHeadline?: unknown;
     companyDescription?: unknown;
     toneDescription?: unknown;
   };
@@ -104,6 +112,16 @@ export async function PATCH(req: NextRequest) {
     }
   }
 
+  if (heroHeadline !== undefined) {
+    if (typeof heroHeadline !== "string" || heroHeadline.length > 400) {
+      return NextResponse.json(
+        { error: "Board headline must be under 400 characters" },
+        { status: 400 },
+      );
+    }
+    data.heroHeadline = heroHeadline.trim() ? heroHeadline : null;
+  }
+
   if (companyDescription !== undefined) {
     if (typeof companyDescription !== "string" || companyDescription.length > 5_000) {
       return NextResponse.json(
@@ -131,7 +149,7 @@ export async function PATCH(req: NextRequest) {
   const updated = await prisma.tenant.update({
     where: { id: active.tenant.id },
     data,
-    select: { id: true, name: true, slug: true, primaryColor: true, logoUrl: true, companyDescription: true, toneDescription: true },
+    select: { id: true, name: true, slug: true, primaryColor: true, logoUrl: true, heroImageUrl: true, heroHeadline: true, companyDescription: true, toneDescription: true },
   });
 
   return NextResponse.json(updated);

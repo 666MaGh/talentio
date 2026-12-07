@@ -60,10 +60,12 @@ export async function GET(req: NextRequest) {
       ? { OR: [{ title: { contains: q } }, { location: { contains: q } }] }
       : {}),
     ...(status === "active"
-      ? { isActive: true }
+      ? { isActive: true, archivedAt: null }
       : status === "inactive"
-        ? { isActive: false }
-        : {}),
+        ? { isActive: false, archivedAt: null }
+        : status === "archived"
+          ? { archivedAt: { not: null } }
+          : { archivedAt: null }),
   };
 
   const [items, total] = await Promise.all([
@@ -83,6 +85,7 @@ export async function GET(req: NextRequest) {
         expiresAt: true,
         startDate: true,
         isActive: true,
+        archivedAt: true,
         createdAt: true,
         _count: { select: { applications: true } },
         requirements: {

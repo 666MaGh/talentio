@@ -1,3 +1,4 @@
+import ListingArchive from "@/app/recruiter/ListingArchive";
 import ListingPublication from "@/app/recruiter/ListingPublication";
 import PageHeader from "@/components/layout/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -71,6 +72,7 @@ export default async function JobOverviewPage({
       expiresAt: true,
       createdAt: true,
       isActive: true,
+      archivedAt: true,
       requirements: {
         orderBy: { order: "asc" },
         select: { text: true, kind: true, isCondition: true, conditionText: true },
@@ -115,25 +117,41 @@ export default async function JobOverviewPage({
           title={
             <span className="flex flex-wrap items-center gap-2">
               {job.title}
-              <Badge variant={job.isActive ? "default" : "secondary"} className="text-xs">
-                {job.isActive ? "Published" : "Unpublished"}
+              <Badge
+                variant={job.isActive && !job.archivedAt ? "default" : "secondary"}
+                className="text-xs"
+              >
+                {job.archivedAt
+                  ? "Archived"
+                  : job.isActive
+                    ? "Published"
+                    : "Unpublished"}
               </Badge>
             </span>
           }
-          description={job.isActive ? undefined : "The public page is closed to applicants."}
+          description={
+            job.archivedAt
+              ? "Archived listings stay closed to applicants. Restore it to publish again."
+              : job.isActive
+                ? undefined
+                : "The public page is closed to applicants."
+          }
           actions={
             <>
               <Button asChild variant="outline">
                 <Link href={`/recruiter?edit=${encodeURIComponent(job.id)}`}>Edit listing</Link>
               </Button>
-              <ListingPublication id={job.id} published={job.isActive} />
+              {!job.archivedAt && (
+                <ListingPublication id={job.id} published={job.isActive} />
+              )}
+              <ListingArchive id={job.id} archived={Boolean(job.archivedAt)} />
               <Button asChild variant="outline">
                 <Link href={`/recruiter/jobs/${job.id}`}>
                   <KanbanIcon data-icon="inline-start" />
                   Open board
                 </Link>
               </Button>
-              {job.isActive && (
+              {job.isActive && !job.archivedAt && (
                 <CopyPublicLink
                   path={`/t/${encodeURIComponent(active.tenant.slug)}/jobs/${encodeURIComponent(job.slug)}`}
                 />

@@ -16,7 +16,7 @@ export default async function AdminPage() {
 
   const tenantId = active.tenant.id;
 
-  const [memberships, settingRows, stats, templateRows] = await Promise.all([
+  const [memberships, settingRows, stats, templateRows, heroTenant] = await Promise.all([
     prisma.membership.findMany({
       where: { tenantId },
       orderBy: { createdAt: "asc" },
@@ -34,6 +34,10 @@ export default async function AdminPage() {
       prisma.evaluation.count({ where: { tenantId } }),
     ]),
     prisma.emailTemplate.findMany({ where: { tenantId }, orderBy: { type: "asc" } }),
+    prisma.tenant.findUniqueOrThrow({
+      where: { id: tenantId },
+      select: { heroImageUrl: true },
+    }),
   ]);
 
   const [llmUsage, platformSettings] = await Promise.all([monthUsage(tenantId), getPlatformSettings()]);
@@ -72,6 +76,8 @@ export default async function AdminPage() {
         slug: active.tenant.slug,
         primaryColor: active.tenant.primaryColor,
         logoUrl: active.tenant.logoUrl,
+        heroHeadline: active.tenant.heroHeadline ?? "",
+        heroImageUrl: heroTenant.heroImageUrl,
         companyDescription: active.tenant.companyDescription ?? "",
         toneDescription: active.tenant.toneDescription ?? "",
       }}

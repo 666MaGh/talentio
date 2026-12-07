@@ -1,4 +1,6 @@
 import AppSidebar from "@/components/app-sidebar";
+import AppSectionTitle from "@/components/layout/app-section-title";
+import CollapsedSidebarTrigger from "@/components/layout/collapsed-sidebar-trigger";
 import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import TenantSwitcher from "@/components/tenant-switcher";
@@ -74,8 +76,10 @@ export default async function AuthenticatedLayout({
         {/* A div rather than SidebarInset: the pages render their own <main>. */}
         <div className="relative flex min-w-0 flex-1 flex-col bg-background">
           <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b border-border/60 bg-background/80 px-4 backdrop-blur">
-            <SidebarTrigger className="-ms-1" />
-            <span aria-hidden="true" className="me-2 h-4 w-px bg-border" />
+            <SidebarTrigger className="-ms-1 md:hidden" />
+            <CollapsedSidebarTrigger />
+            <span aria-hidden="true" className="h-4 w-px bg-border" />
+            <AppSectionTitle />
             <div className="ms-auto flex items-center gap-2">
               <TenantSwitcher
                 tenants={tenants}

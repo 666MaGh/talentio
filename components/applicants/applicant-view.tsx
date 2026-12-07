@@ -95,7 +95,7 @@ export default function ApplicantView({
   }, [tab, unread, onMessagesOpened]);
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
       <Button
         asChild
         variant="ghost"
@@ -159,17 +159,23 @@ export default function ApplicantView({
               </span>
             )}
             <label htmlFor="applicant-stage" className="sr-only">
-              Move to
+              Change status
             </label>
             <NativeSelect
               id="applicant-stage"
-              value={stage}
+              value=""
               disabled={movePending}
-              onChange={(event) => onMove(event.target.value as StageValue)}
+              onChange={(event) => {
+                const next = event.target.value as StageValue;
+                if (next && next !== stage) onMove(next);
+              }}
             >
+              <option value="" disabled>
+                Change status
+              </option>
               {STAGE_VALUES.map((value) => (
                 <option key={value} value={value}>
-                  Move to: {STAGE_LABELS[value]}
+                  {STAGE_LABELS[value]}
                 </option>
               ))}
             </NativeSelect>

@@ -66,7 +66,7 @@ export default async function SiteHeader({ backHref, backLabel }: Props) {
           <Link
             href="/"
             aria-label={`${COMPANY_NAME} home`}
-            className="flex shrink-0 items-center rounded-md px-1 py-2 text-foreground transition-colors hover:text-primary"
+            className="-ms-1 flex shrink-0 items-center rounded-md px-1 py-2 text-foreground transition-colors hover:text-primary"
           >
             <BrandLogo className="h-5" />
           </Link>
