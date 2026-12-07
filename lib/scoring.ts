@@ -87,11 +87,6 @@ export function scoreColors(score: number): {
   };
 }
 
-/** The whole scale as a gradient, for a legend: perfect (green) on the left, insufficient (dark red) on the right. */
-export const SCORE_GRADIENT = `linear-gradient(to left, ${COLOR_STOPS.map(
-  (stop) => `${oklch(stop.l, stop.c, stop.h)} ${stop.at}%`,
-).join(", ")})`;
-
 export const SCORE_SCALE_ENDS = {
   low: "Insufficient match",
   high: "Perfect match",
