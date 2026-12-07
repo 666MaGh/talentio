@@ -2,7 +2,9 @@
 
 import AssessmentView from "@/components/assessment";
 import { parseFindings, type AssessmentData } from "@/lib/assessment";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
@@ -34,7 +36,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { STAGE_LABELS, STAGE_VALUES } from "@/lib/stages";
+import {
+  STAGE_LABELS,
+  STAGE_VALUES,
+  stageBadgeVariant,
+  type StageValue,
+} from "@/lib/stages";
 import { NativeSelect } from "@/components/ui/native-select";
 
 type Evaluation = {
@@ -93,12 +100,10 @@ function toAssessment(evaluation: Evaluation): AssessmentData | null {
  */
 function StageSelect({ application }: { application: Application }) {
   const router = useRouter();
-  const [stage, setStage] = useState(application.stage);
   const [isPending, setIsPending] = useState(false);
 
   async function change(next: string) {
-    const previous = stage;
-    setStage(next);
+    if (!next || next === application.stage) return;
     setIsPending(true);
     try {
       const response = await fetch(
@@ -112,9 +117,9 @@ function StageSelect({ application }: { application: Application }) {
       if (!response.ok) {
         throw new Error("Request failed");
       }
+      toast.success(`Moved to ${STAGE_LABELS[next as StageValue]}.`);
       router.refresh();
     } catch {
-      setStage(previous);
       toast.error("Could not move the application. Please try again.");
     } finally {
       setIsPending(false);
@@ -123,11 +128,14 @@ function StageSelect({ application }: { application: Application }) {
 
   return (
     <NativeSelect
-      value={stage}
+      value=""
       disabled={isPending}
       onChange={(event) => change(event.target.value)}
-      aria-label={`Stage for ${application.name}`}
+      aria-label={`Change status for ${application.name}`}
     >
+      <option value="" disabled>
+        Change status
+      </option>
       {STAGE_VALUES.map((value) => (
         <option key={value} value={value}>
           {STAGE_LABELS[value]}
@@ -166,7 +174,7 @@ function SortHead({
         variant="ghost"
         aria-description="Sortable"
         onClick={() => onSort(sortKey)}
-        className="-mx-2"
+        className="-mx-2 text-xs uppercase tracking-wide text-muted-foreground"
       >
         {label}
         <span aria-hidden className={active ? "text-foreground" : "opacity-40"}>
@@ -178,6 +186,16 @@ function SortHead({
 }
 
 type Sort = { key: SortKey; dir: 1 | -1 };
+
+const SORT_OPTIONS: { value: string; label: string; sort: Sort }[] = [
+  { value: "applied-desc", label: "Newest first", sort: { key: "applied", dir: -1 } },
+  { value: "score-desc", label: "Best match first", sort: { key: "score", dir: -1 } },
+  { value: "name-asc", label: "Name A–Z", sort: { key: "name", dir: 1 } },
+];
+
+function sameSort(a: Sort, b: Sort): boolean {
+  return a.key === b.key && a.dir === b.dir;
+}
 
 function sortApplications(
   applications: Application[],
@@ -245,31 +263,38 @@ export default function ApplicationsTable({
   }
 
   const rows = sortApplications(applications, sort);
+  const sortValue =
+    SORT_OPTIONS.find((option) => sameSort(option.sort, sort))?.value ?? "custom";
 
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <ViewToggle mode={mode} onChange={setMode} />
-        <div role="group" aria-label="Sort applications" className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted-foreground">Sort</span>
-          {([
-            { label: "Newest first", key: "applied", dir: -1 },
-            { label: "Best match first", key: "score", dir: -1 },
-            { label: "Name A–Z", key: "name", dir: 1 },
-          ] as const).map(({ label, key, dir }) => {
-            const selected = sort.key === key && sort.dir === dir;
-            return (
-              <Button
-                key={key}
-                type="button"
-                variant={selected ? "default" : "outline"}
-                aria-pressed={selected}
-                onClick={() => setSort({ key, dir })}
-              >
-                {label}
-              </Button>
-            );
-          })}
+        <div className="flex items-center gap-2">
+          <Label htmlFor="applications-sort" className="text-sm text-muted-foreground">
+            Sort
+          </Label>
+          <NativeSelect
+            id="applications-sort"
+            value={sortValue}
+            onChange={(event) => {
+              const next = SORT_OPTIONS.find(
+                (option) => option.value === event.target.value,
+              );
+              if (next) setSort(next.sort);
+            }}
+          >
+            {sortValue === "custom" && (
+              <option value="custom" disabled>
+                Custom order
+              </option>
+            )}
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </NativeSelect>
         </div>
         <div className="ms-auto">
           <ScoreLegend />
@@ -338,7 +363,7 @@ function ApplicationsList({
     <div className="box min-w-0 overflow-hidden border border-border bg-card">
       <Table
         aria-label="Applications"
-        className="min-w-[48rem]"
+        className="min-w-[48rem] [&_td:first-child]:ps-5 [&_td:last-child]:pe-5 [&_th:first-child]:ps-5 [&_th:last-child]:pe-5"
         scrollLabel="Scroll applications table"
       >
         <TableHeader>
@@ -350,8 +375,8 @@ function ApplicationsList({
               sort={sort}
               onSort={toggle}
             />
-            <TableHead>Email</TableHead>
-            <TableHead>Stage</TableHead>
+            <TableHead className="text-xs uppercase tracking-wide">Email</TableHead>
+            <TableHead className="text-xs uppercase tracking-wide">Stage</TableHead>
             <SortHead
               label="AI score"
               sortKey="score"
@@ -365,7 +390,7 @@ function ApplicationsList({
               sort={sort}
               onSort={toggle}
             />
-            <TableHead className="text-right">Assessment</TableHead>
+            <TableHead className="text-right text-xs uppercase tracking-wide">Assessment</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody className="[&_td]:align-middle">
@@ -374,7 +399,7 @@ function ApplicationsList({
             const band = assessment ? scoreBand(assessment.score) : null;
             return (
               <TableRow key={application.id} className="hover:bg-muted/40">
-                <TableCell className="text-lg font-medium">
+                <TableCell className="text-sm font-semibold">
                   <div className="flex flex-col gap-1">
                     <Link
                       href={`/recruiter/applications/${application.id}`}
@@ -382,20 +407,20 @@ function ApplicationsList({
                     >
                       {application.name}
                     </Link>
-                    <span className="flex gap-4 text-base font-normal">
+                    <span className="flex gap-4 text-xs font-normal">
                       <Link
                         href={`/recruiter/applications/${application.id}?tab=cv`}
-                        className="inline-flex items-center gap-1 text-primary underline-offset-3 hover:underline"
+                        className="inline-flex items-center gap-1 text-muted-foreground underline-offset-3 hover:text-primary hover:underline"
                       >
-                        <FileTextIcon className="size-4" />
+                        <FileTextIcon className="size-3.5" />
                         CV
                       </Link>
                       {application.coverLetterPath && (
                         <Link
                           href={`/recruiter/applications/${application.id}?tab=cover-letter`}
-                          className="inline-flex items-center gap-1 text-primary underline-offset-3 hover:underline"
+                          className="inline-flex items-center gap-1 text-muted-foreground underline-offset-3 hover:text-primary hover:underline"
                         >
-                          <FileTextIcon className="size-4" />
+                          <FileTextIcon className="size-3.5" />
                           Cover letter
                         </Link>
                       )}
@@ -415,7 +440,12 @@ function ApplicationsList({
                   {application.email}
                 </TableCell>
                 <TableCell>
-                  <StageSelect application={application} />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={stageBadgeVariant(application.stage as StageValue)}>
+                      {STAGE_LABELS[application.stage as StageValue] ?? application.stage}
+                    </Badge>
+                    <StageSelect application={application} />
+                  </div>
                 </TableCell>
                 <TableCell className="measured text-right">
                   {application.reviewRequestedWithoutAi ? (
@@ -425,7 +455,7 @@ function ApplicationsList({
                     </span>
                   ) : assessment ? (
                     <span
-                      className="text-2xl leading-none font-normal"
+                      className="measured text-xl leading-none font-normal"
                       style={{ color: scoreColors(assessment.score).text }}
                       title={band?.label}
                     >
@@ -507,8 +537,7 @@ function AssessmentButton({
   if (!assessment) {
     return (
       <Button
-        variant="ghost"
-       
+        variant="outline"
         onClick={scoreNow}
         disabled={scoring}
       >
@@ -525,8 +554,7 @@ function AssessmentButton({
   return (
     <>
       <Button
-        variant="ghost"
-       
+        variant="outline"
         onClick={() => setOpen(true)}
       >
         <EyeIcon className="size-3.5" />

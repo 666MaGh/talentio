@@ -1,3 +1,4 @@
+import { publicJobWhere } from "@/lib/job-visibility";
 import { prisma } from "@/lib/prisma";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 import { notFound } from "next/navigation";
@@ -23,7 +24,7 @@ export default async function JobApplyPage({
   if (!tenant) notFound();
 
   const job = await prisma.job.findFirst({
-    where: { tenantId: tenant.id, slug: jobSlug, isActive: true },
+    where: publicJobWhere({ tenantId: tenant.id, slug: jobSlug }),
     select: {
       id: true,
       title: true,

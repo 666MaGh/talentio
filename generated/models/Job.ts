@@ -36,6 +36,7 @@ export type JobMinAggregateOutputType = {
   expiresAt: Date | null
   startDate: string | null
   isActive: boolean | null
+  archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   createdById: string | null
@@ -53,6 +54,7 @@ export type JobMaxAggregateOutputType = {
   expiresAt: Date | null
   startDate: string | null
   isActive: boolean | null
+  archivedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
   createdById: string | null
@@ -70,6 +72,7 @@ export type JobCountAggregateOutputType = {
   expiresAt: number
   startDate: number
   isActive: number
+  archivedAt: number
   createdAt: number
   updatedAt: number
   createdById: number
@@ -89,6 +92,7 @@ export type JobMinAggregateInputType = {
   expiresAt?: true
   startDate?: true
   isActive?: true
+  archivedAt?: true
   createdAt?: true
   updatedAt?: true
   createdById?: true
@@ -106,6 +110,7 @@ export type JobMaxAggregateInputType = {
   expiresAt?: true
   startDate?: true
   isActive?: true
+  archivedAt?: true
   createdAt?: true
   updatedAt?: true
   createdById?: true
@@ -123,6 +128,7 @@ export type JobCountAggregateInputType = {
   expiresAt?: true
   startDate?: true
   isActive?: true
+  archivedAt?: true
   createdAt?: true
   updatedAt?: true
   createdById?: true
@@ -213,6 +219,7 @@ export type JobGroupByOutputType = {
   expiresAt: Date | null
   startDate: string | null
   isActive: boolean
+  archivedAt: Date | null
   createdAt: Date
   updatedAt: Date
   createdById: string | null
@@ -251,6 +258,7 @@ export type JobWhereInput = {
   expiresAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   startDate?: Prisma.StringNullableFilter<"Job"> | string | null
   isActive?: Prisma.BoolFilter<"Job"> | boolean
+  archivedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   createdById?: Prisma.StringNullableFilter<"Job"> | string | null
@@ -274,6 +282,7 @@ export type JobOrderByWithRelationInput = {
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -301,6 +310,7 @@ export type JobWhereUniqueInput = Prisma.AtLeast<{
   expiresAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   startDate?: Prisma.StringNullableFilter<"Job"> | string | null
   isActive?: Prisma.BoolFilter<"Job"> | boolean
+  archivedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   createdById?: Prisma.StringNullableFilter<"Job"> | string | null
@@ -324,6 +334,7 @@ export type JobOrderByWithAggregationInput = {
   expiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
   startDate?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -347,6 +358,7 @@ export type JobScalarWhereWithAggregatesInput = {
   expiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
   startDate?: Prisma.StringNullableWithAggregatesFilter<"Job"> | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"Job"> | boolean
+  archivedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Job"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Job"> | Date | string
   createdById?: Prisma.StringNullableWithAggregatesFilter<"Job"> | string | null
@@ -363,6 +375,7 @@ export type JobCreateInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutJobsInput
@@ -385,6 +398,7 @@ export type JobUncheckedCreateInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdById?: string | null
@@ -405,6 +419,7 @@ export type JobUpdateInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutJobsNestedInput
@@ -427,6 +442,7 @@ export type JobUncheckedUpdateInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -448,6 +464,7 @@ export type JobCreateManyInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdById?: string | null
@@ -464,6 +481,7 @@ export type JobUpdateManyMutationInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -480,6 +498,7 @@ export type JobUncheckedUpdateManyInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -512,6 +531,7 @@ export type JobCountOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -529,6 +549,7 @@ export type JobMaxOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -546,6 +567,7 @@ export type JobMinOrderByAggregateInput = {
   expiresAt?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  archivedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -718,6 +740,7 @@ export type JobCreateWithoutTenantInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   applications?: Prisma.ApplicationCreateNestedManyWithoutJobInput
@@ -738,6 +761,7 @@ export type JobUncheckedCreateWithoutTenantInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdById?: string | null
@@ -787,6 +811,7 @@ export type JobScalarWhereInput = {
   expiresAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   startDate?: Prisma.StringNullableFilter<"Job"> | string | null
   isActive?: Prisma.BoolFilter<"Job"> | boolean
+  archivedAt?: Prisma.DateTimeNullableFilter<"Job"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Job"> | Date | string
   createdById?: Prisma.StringNullableFilter<"Job"> | string | null
@@ -803,6 +828,7 @@ export type JobCreateWithoutRequirementsInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutJobsInput
@@ -824,6 +850,7 @@ export type JobUncheckedCreateWithoutRequirementsInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdById?: string | null
@@ -859,6 +886,7 @@ export type JobUpdateWithoutRequirementsInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutJobsNestedInput
@@ -880,6 +908,7 @@ export type JobUncheckedUpdateWithoutRequirementsInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -899,6 +928,7 @@ export type JobCreateWithoutScreeningQuestionsInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutJobsInput
@@ -920,6 +950,7 @@ export type JobUncheckedCreateWithoutScreeningQuestionsInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdById?: string | null
@@ -955,6 +986,7 @@ export type JobUpdateWithoutScreeningQuestionsInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutJobsNestedInput
@@ -976,6 +1008,7 @@ export type JobUncheckedUpdateWithoutScreeningQuestionsInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -995,6 +1028,7 @@ export type JobCreateWithoutViewsInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutJobsInput
@@ -1016,6 +1050,7 @@ export type JobUncheckedCreateWithoutViewsInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdById?: string | null
@@ -1051,6 +1086,7 @@ export type JobUpdateWithoutViewsInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutJobsNestedInput
@@ -1072,6 +1108,7 @@ export type JobUncheckedUpdateWithoutViewsInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1091,6 +1128,7 @@ export type JobCreateWithoutApplicationsInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutJobsInput
@@ -1112,6 +1150,7 @@ export type JobUncheckedCreateWithoutApplicationsInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdById?: string | null
@@ -1147,6 +1186,7 @@ export type JobUpdateWithoutApplicationsInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutJobsNestedInput
@@ -1168,6 +1208,7 @@ export type JobUncheckedUpdateWithoutApplicationsInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1187,6 +1228,7 @@ export type JobCreateWithoutCreatedByInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutJobsInput
@@ -1208,6 +1250,7 @@ export type JobUncheckedCreateWithoutCreatedByInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutJobInput
@@ -1252,6 +1295,7 @@ export type JobCreateManyTenantInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdById?: string | null
@@ -1268,6 +1312,7 @@ export type JobUpdateWithoutTenantInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUpdateManyWithoutJobNestedInput
@@ -1288,6 +1333,7 @@ export type JobUncheckedUpdateWithoutTenantInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1308,6 +1354,7 @@ export type JobUncheckedUpdateManyWithoutTenantInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1325,6 +1372,7 @@ export type JobCreateManyCreatedByInput = {
   expiresAt?: Date | string | null
   startDate?: string | null
   isActive?: boolean
+  archivedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1340,6 +1388,7 @@ export type JobUpdateWithoutCreatedByInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutJobsNestedInput
@@ -1361,6 +1410,7 @@ export type JobUncheckedUpdateWithoutCreatedByInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutJobNestedInput
@@ -1381,6 +1431,7 @@ export type JobUncheckedUpdateManyWithoutCreatedByInput = {
   expiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   startDate?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1455,6 +1506,7 @@ export type JobSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   expiresAt?: boolean
   startDate?: boolean
   isActive?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   createdById?: boolean
@@ -1479,6 +1531,7 @@ export type JobSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   expiresAt?: boolean
   startDate?: boolean
   isActive?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   createdById?: boolean
@@ -1498,6 +1551,7 @@ export type JobSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   expiresAt?: boolean
   startDate?: boolean
   isActive?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   createdById?: boolean
@@ -1517,12 +1571,13 @@ export type JobSelectScalar = {
   expiresAt?: boolean
   startDate?: boolean
   isActive?: boolean
+  archivedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   createdById?: boolean
 }
 
-export type JobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "slug" | "title" | "description" | "location" | "salaryRange" | "publishedAt" | "expiresAt" | "startDate" | "isActive" | "createdAt" | "updatedAt" | "createdById", ExtArgs["result"]["job"]>
+export type JobOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "slug" | "title" | "description" | "location" | "salaryRange" | "publishedAt" | "expiresAt" | "startDate" | "isActive" | "archivedAt" | "createdAt" | "updatedAt" | "createdById", ExtArgs["result"]["job"]>
 export type JobInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   applications?: boolean | Prisma.Job$applicationsArgs<ExtArgs>
@@ -1563,6 +1618,11 @@ export type $JobPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     expiresAt: Date | null
     startDate: string | null
     isActive: boolean
+    /**
+     * When a Recruiter archived the Job. An archived Job is closed to applicants
+     * and stays out of the default list, but its Applications are kept.
+     */
+    archivedAt: Date | null
     createdAt: Date
     updatedAt: Date
     createdById: string | null
@@ -2006,6 +2066,7 @@ export interface JobFieldRefs {
   readonly expiresAt: Prisma.FieldRef<"Job", 'DateTime'>
   readonly startDate: Prisma.FieldRef<"Job", 'String'>
   readonly isActive: Prisma.FieldRef<"Job", 'Boolean'>
+  readonly archivedAt: Prisma.FieldRef<"Job", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Job", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Job", 'DateTime'>
   readonly createdById: Prisma.FieldRef<"Job", 'String'>

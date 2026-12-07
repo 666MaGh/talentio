@@ -337,53 +337,59 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
         <div
           className={
             job
-              ? "mx-auto grid max-w-5xl gap-8 p-6 md:grid-cols-[1fr_400px] md:items-start"
+              ? "mx-auto grid max-w-6xl gap-8 px-4 py-6 md:grid-cols-[1fr_400px] md:items-start md:px-6"
               : "mx-auto flex max-w-md flex-col p-6"
           }
         >
           {/* Left: job description */}
           {job && (
             <div>
-              <div className="mb-3 flex items-center gap-2">
-                <BriefcaseIcon className="size-5 text-primary" weight="fill" />
-                <h1 className="text-xl font-semibold">{job.title}</h1>
-              </div>
-              {companyName && (
-                <p className="mb-3 -mt-1 text-sm font-medium text-muted-foreground">{companyName}</p>
-              )}
+              <header className="mb-6 flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <BriefcaseIcon className="size-5 shrink-0 text-primary" weight="fill" />
+                  <h1 className="text-3xl font-bold tracking-tight">{job.title}</h1>
+                </div>
+                {companyName && (
+                  <p className="text-base text-muted-foreground">{companyName}</p>
+                )}
+                {(job.location || job.salaryRange || job.startDate) && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                    {job.location && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPinIcon className="size-4 shrink-0" />
+                        {job.location}
+                      </span>
+                    )}
+                    {job.salaryRange && <span>{job.salaryRange}</span>}
+                    {job.startDate && <span>Start: {job.startDate}</span>}
+                  </div>
+                )}
+              </header>
+
               {companyDescription && (
-                <div className="mb-4">
-                  <p className="text-xs font-medium text-muted-foreground mb-1">About us</p>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{companyDescription}</p>
-                </div>
+                <section className="mb-6">
+                  <h2 className="mb-2 text-xl font-semibold tracking-tight">About us</h2>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    {companyDescription}
+                  </p>
+                </section>
               )}
-              {job.location && (
-                <div className="mb-2 flex items-center gap-1.5 text-sm text-muted-foreground">
-                  <MapPinIcon className="size-3.5 shrink-0" />
-                  {job.location}
-                </div>
-              )}
-              {job.salaryRange && (
-                <p className="mb-2 text-sm text-muted-foreground">{job.salaryRange}</p>
-              )}
-              {job.startDate && (
-                <p className="mb-4 text-sm text-muted-foreground">
-                  Start: {job.startDate}
-                </p>
-              )}
+
               <div
-                className="prose dark:prose-invert max-w-none text-foreground"
+                className="prose dark:prose-invert max-w-none text-foreground prose-h2:text-xl prose-h2:font-semibold prose-h2:tracking-tight"
                 dangerouslySetInnerHTML={{ __html: job.description }}
               />
 
               {requirements.length > 0 && (
-                <div className="mt-6">
+                <section className="mt-8 border-t border-border pt-6">
                   <div className="mb-3 flex items-center gap-2">
-                    <ListChecksIcon className="size-4 text-primary" />
-                    <h2 className="text-sm font-semibold">What we are looking for</h2>
+                    <ListChecksIcon className="size-4 shrink-0 text-primary" />
+                    <h2 className="text-xl font-semibold tracking-tight">
+                      What we are looking for
+                    </h2>
                   </div>
                   <RequirementPills requirements={requirements} />
-                </div>
+                </section>
               )}
             </div>
           )}
@@ -534,7 +540,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                         <div
                           role="group"
                           aria-label="Cover letter input method"
-                          className="flex rounded-md border p-0.5"
+                          className="flex gap-2"
                         >
                           {(
                             [
@@ -542,20 +548,15 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                               ["text", "Write"],
                             ] as const
                           ).map(([mode, label]) => (
-                            <button
+                            <Button
                               key={mode}
                               type="button"
+                              variant={coverLetterMode === mode ? "default" : "outline"}
                               aria-pressed={coverLetterMode === mode}
                               onClick={() => setCoverLetterMode(mode)}
-                              className={cn(
-                                "rounded px-2 py-0.5 text-xs font-medium transition-colors",
-                                coverLetterMode === mode
-                                  ? "bg-primary text-primary-foreground"
-                                  : "text-muted-foreground hover:text-foreground",
-                              )}
                             >
                               {label}
-                            </button>
+                            </Button>
                           ))}
                         </div>
                       </div>
@@ -711,7 +712,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                     {job!.screeningQuestions.map((q) => (
                       <div key={q.id} className="flex flex-col gap-3">
                         <div>
-                          <p className="text-sm font-medium leading-snug">
+                          <p className="text-base font-medium leading-snug">
                             {q.text}
                           </p>
                           <p className="text-xs text-muted-foreground mt-0.5">
@@ -748,7 +749,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                     {conditions.length > 0 && (
                       <div className="flex flex-col gap-3 box-in border bg-muted/20 p-4">
                         <div>
-                          <p className="text-sm font-medium">Conditions</p>
+                          <p className="text-base font-semibold">Conditions</p>
                           <p className="mt-0.5 text-xs text-muted-foreground">
                             These cannot be read from your CV, so please confirm
                             each one.

@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { publicJobWhere } from "@/lib/job-visibility";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant } from "@/lib/tenant";
 import { NextRequest, NextResponse } from "next/server";
@@ -43,11 +44,11 @@ export async function GET(
       return NextResponse.json({ error: "Job not found" }, { status: 404 });
     }
   } else {
-    const job = await prisma.job.findUnique({
-      where: { id },
-      select: { isActive: true },
+    const job = await prisma.job.findFirst({
+      where: publicJobWhere({ id }),
+      select: { id: true },
     });
-    if (!job?.isActive) {
+    if (!job) {
       return NextResponse.json({ questions: [] });
     }
   }

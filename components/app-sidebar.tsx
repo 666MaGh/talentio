@@ -1,16 +1,10 @@
 "use client";
 
 import {
-  BriefcaseIcon,
-  ChartBarIcon,
-  CheckSquareIcon,
   FingerprintIcon,
-  KanbanIcon,
-  GearIcon,
-  GlobeIcon,
   ListChecksIcon,
+  SidebarSimpleIcon,
   SignOutIcon,
-  UsersThreeIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
 import {
@@ -25,6 +19,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  SidebarSeparator,
   useSidebar,
 } from "@/components/ui/sidebar";
 import {
@@ -34,11 +29,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import BrandLogo from "@/components/brand-logo";
+import { APP_NAV, isNavItemActive } from "@/lib/app-nav";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type NavItem = {
+type SidebarLink = {
   label: string;
   href: string;
   icon: PhosphorIcon;
@@ -66,51 +62,54 @@ export default function AppSidebar({
   const isAdmin = role === "ADMIN";
   const roleLabel = isAdmin ? "Admin" : "Recruiter";
   const initial = (email?.[0] ?? "?").toUpperCase();
-  const { setOpenMobile } = useSidebar();
+  const { setOpenMobile, toggleSidebar, state } = useSidebar();
+  const collapseLabel = state === "expanded" ? "Collapse menu" : "Expand menu";
 
-  const navItems: NavItem[] = [
-    { label: "Dashboard", href: "/dashboard", icon: ChartBarIcon },
-    { label: "Listings", href: "/recruiter", icon: BriefcaseIcon },
-    { label: "Applications", href: "/recruiter/all", icon: UsersThreeIcon },
-    { label: "Kanban", href: "/recruiter/board", icon: KanbanIcon },
-    {
-      label: "To-do",
-      href: "/recruiter/todo",
-      icon: CheckSquareIcon,
-      badge: todoCount,
-    },
-    ...(isAdmin ? [{ label: "Settings", href: "/admin", icon: GearIcon }] : []),
-    ...(isSuperAdmin
-      ? [{ label: "Platform", href: "/admin/platform", icon: GlobeIcon }]
-      : []),
+  const counts: Record<string, number> = { "/recruiter/todo": todoCount };
+  const visible = APP_NAV.filter(
+    (item) =>
+      item.inSidebar !== false &&
+      (!item.adminOnly || isAdmin) &&
+      (!item.superAdminOnly || isSuperAdmin),
+  );
+  const workLinks: SidebarLink[] = [
+    ...visible.map((item) => ({ ...item, badge: counts[item.href] })),
     { label: "Public page", href: `/t/${tenantSlug}`, icon: ListChecksIcon },
   ];
 
-  function isActive(href: string): boolean {
-    // Exact match for the two index pages, so /admin does not light up on /admin/platform.
-    if (href === "/dashboard" || href === "/admin") return pathname === href;
-    // Listings owns the job boards; /recruiter/all is Applications.
-    // An applicant's own page belongs to Applications.
-    if (href === "/recruiter/all")
-      return (
-        pathname === href || pathname.startsWith("/recruiter/applications")
-      );
-    if (href === "/recruiter")
-      return pathname === href || pathname.startsWith("/recruiter/jobs");
-    return pathname === href || pathname.startsWith(`${href}/`);
+  function renderLink({ label, href, icon: Icon, badge }: SidebarLink) {
+    return (
+      <SidebarMenuItem key={href}>
+        <SidebarMenuButton
+          asChild
+          isActive={isNavItemActive(pathname, href)}
+          tooltip={label}
+        >
+          <Link href={href} onClick={() => setOpenMobile(false)}>
+            <Icon />
+            <span>{label}</span>
+          </Link>
+        </SidebarMenuButton>
+        {badge ? (
+          <SidebarMenuBadge
+            aria-label={`${badge} open`}
+            className="bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
+          >
+            {badge > 99 ? "99+" : badge}
+          </SidebarMenuBadge>
+        ) : null}
+      </SidebarMenuItem>
+    );
   }
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
+      <SidebarHeader className="group-data-[collapsible=icon]:hidden">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild size="lg">
               <Link href="/dashboard">
-                <span className="hidden aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground group-data-[collapsible=icon]:flex">
-                  <BriefcaseIcon className="size-4" weight="fill" />
-                </span>
-                <span className="grid min-w-0 flex-1 gap-1.5 text-left leading-tight group-data-[collapsible=icon]:hidden">
+                <span className="grid min-w-0 flex-1 gap-1.5 text-left leading-tight">
                   <BrandLogo className="h-5! w-auto! justify-self-start" />
                   {tenantName && (
                     <span className="truncate text-sm text-sidebar-foreground/70">
@@ -127,30 +126,7 @@ export default function AppSidebar({
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.href}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive(item.href)}
-                    tooltip={item.label}
-                  >
-                    <Link href={item.href} onClick={() => setOpenMobile(false)}>
-                      <item.icon />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                  {item.badge ? (
-                    <SidebarMenuBadge
-                      aria-label={`${item.badge} open`}
-                      className="bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
-                    >
-                      {item.badge > 99 ? "99+" : item.badge}
-                    </SidebarMenuBadge>
-                  ) : null}
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            <SidebarMenu>{workLinks.map(renderLink)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
@@ -193,6 +169,15 @@ export default function AppSidebar({
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+          </SidebarMenuItem>
+        </SidebarMenu>
+        <SidebarSeparator className="group-data-[collapsible=icon]:hidden" />
+        <SidebarMenu className="group-data-[collapsible=icon]:hidden">
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={toggleSidebar} tooltip={collapseLabel}>
+              <SidebarSimpleIcon />
+              <span>{collapseLabel}</span>
+            </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

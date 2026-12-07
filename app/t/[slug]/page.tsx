@@ -20,7 +20,7 @@ export default async function TenantJobBoardPage({
 
   const tenant = await prisma.tenant.findUnique({
     where: { slug },
-    select: { id: true, name: true, slug: true, logoUrl: true },
+    select: { id: true, name: true, slug: true, logoUrl: true, heroHeadline: true, heroImageUrl: true },
   });
 
   if (!tenant) notFound();

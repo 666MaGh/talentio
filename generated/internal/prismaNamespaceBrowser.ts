@@ -94,6 +94,8 @@ export const TenantScalarFieldEnum = {
   logoUrl: 'logoUrl',
   primaryColor: 'primaryColor',
   companyDescription: 'companyDescription',
+  heroHeadline: 'heroHeadline',
+  heroImageUrl: 'heroImageUrl',
   toneDescription: 'toneDescription',
   llmMultiplier: 'llmMultiplier',
   llmCapMicroUsd: 'llmCapMicroUsd',
@@ -154,6 +156,7 @@ export const JobScalarFieldEnum = {
   expiresAt: 'expiresAt',
   startDate: 'startDate',
   isActive: 'isActive',
+  archivedAt: 'archivedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   createdById: 'createdById'

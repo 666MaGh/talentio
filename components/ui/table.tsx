@@ -73,7 +73,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-9 px-2 text-left align-middle font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
+        "h-10 px-3 text-left align-middle font-medium whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -88,7 +88,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
       className={cn(
         // Body cells wrap: a long name, job title or email must never push the
         // table into a sideways scroll it cannot recover from.
-        "p-2 align-top whitespace-normal text-foreground [&:has([role=checkbox])]:pr-0",
+        "p-3 align-top whitespace-normal text-foreground [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

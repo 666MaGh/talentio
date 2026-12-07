@@ -53,13 +53,33 @@ export async function PATCH(
   try {
     const body = await req.json();
 
-    // Toggle-only call (just isActive boolean)
-    if (body && Object.keys(body).length === 1 && typeof body.isActive === "boolean") {
-      const job = await prisma.job.update({
-        where: { id },
-        data: { isActive: body.isActive },
-      });
-      logger.info({ jobId: id, isActive: job.isActive }, "API: job toggled");
+    // Toggle-only call: { isActive } and/or { archived }
+    const toggles = (body ?? {}) as Record<string, unknown>;
+    const keys = Object.keys(toggles);
+    if (
+      keys.length > 0 &&
+      keys.every((key) => key === "isActive" || key === "archived")
+    ) {
+      const data: { isActive?: boolean; archivedAt?: Date | null } = {};
+      if ("isActive" in toggles) {
+        if (typeof toggles.isActive !== "boolean") {
+          return NextResponse.json({ error: "isActive must be a boolean" }, { status: 400 });
+        }
+        data.isActive = toggles.isActive;
+      }
+      if ("archived" in toggles) {
+        if (typeof toggles.archived !== "boolean") {
+          return NextResponse.json({ error: "archived must be a boolean" }, { status: 400 });
+        }
+        data.archivedAt = toggles.archived ? new Date() : null;
+        // An archived Job is never open to applicants.
+        if (toggles.archived) data.isActive = false;
+      }
+      const job = await prisma.job.update({ where: { id }, data });
+      logger.info(
+        { jobId: id, isActive: job.isActive, archived: job.archivedAt !== null },
+        "API: job toggled",
+      );
       return NextResponse.json(job);
     }
 

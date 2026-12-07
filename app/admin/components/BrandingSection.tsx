@@ -3,11 +3,24 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  HERO_IMAGE_ACCEPT,
+  HERO_IMAGE_MAX_BYTES,
+  heroImageSources,
+} from "@/lib/hero-image";
 import { ImageIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 
 type Props = {
-  tenant: { name: string; slug: string; primaryColor: string | null; logoUrl: string | null };
+  tenant: {
+    name: string;
+    slug: string;
+    primaryColor: string | null;
+    logoUrl: string | null;
+    heroHeadline: string;
+    heroImageUrl: string | null;
+  };
   flash: (msg: string, kind: "ok" | "err") => void;
 };
 
@@ -21,17 +34,25 @@ function toDataUrl(file: File): Promise<string> {
   });
 }
 
+/** The line the public board shows when the organisation writes its own. */
+const DEFAULT_HEADLINE =
+  "Explore open roles and find your next opportunity. Every application is reviewed thoughtfully.";
+
 /**
  * Branding for the organisation: the name on the public job board, the accent
- * colour used across the app, and the logo shown in the header and on the
- * tenant's pages.
+ * colour used across the app, and the logo and banner shown on the tenant's
+ * pages.
  */
 export default function BrandingSection({ tenant, flash }: Props) {
   const [name, setName] = useState(tenant.name);
   const [color, setColor] = useState(tenant.primaryColor ?? "#2563eb");
   const [logo, setLogo] = useState<string | null>(tenant.logoUrl);
+  const [headline, setHeadline] = useState(tenant.heroHeadline);
+  const [hero, setHero] = useState<string | null>(tenant.heroImageUrl);
+  const [heroBusy, setHeroBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const heroRef = useRef<HTMLInputElement>(null);
 
   async function pickFile(file: File | undefined) {
     if (!file) return;
@@ -50,12 +71,64 @@ export default function BrandingSection({ tenant, flash }: Props) {
     }
   }
 
+  /** The image is saved as soon as it is uploaded, so it does not wait for "Save branding". */
+  async function pickHero(file: File | undefined) {
+    if (!file) return;
+    if (!HERO_IMAGE_ACCEPT.split(",").includes(file.type)) {
+      flash("Choose a PNG, JPEG, WebP, GIF or AVIF image", "err");
+      return;
+    }
+    if (file.size > HERO_IMAGE_MAX_BYTES) {
+      flash("The board image must be 10 MB or smaller", "err");
+      return;
+    }
+    setHeroBusy(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/tenant/hero-image", { method: "POST", body: form });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        flash(body.error ?? "Could not upload the image", "err");
+        return;
+      }
+      setHero(body.heroImageUrl);
+      flash("Board image saved", "ok");
+    } catch {
+      flash("Could not upload the image", "err");
+    } finally {
+      setHeroBusy(false);
+    }
+  }
+
+  async function removeHero() {
+    setHeroBusy(true);
+    try {
+      const res = await fetch("/api/tenant/hero-image", { method: "DELETE" });
+      if (!res.ok) {
+        flash("Could not remove the image", "err");
+        return;
+      }
+      setHero(null);
+      flash("Board image removed", "ok");
+    } catch {
+      flash("Could not remove the image", "err");
+    } finally {
+      setHeroBusy(false);
+    }
+  }
+
   async function save() {
     setSaving(true);
     const res = await fetch("/api/tenant", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, primaryColor: color, logoDataUrl: logo }),
+      body: JSON.stringify({
+        name,
+        primaryColor: color,
+        logoDataUrl: logo,
+        heroHeadline: headline,
+      }),
     });
     setSaving(false);
 
@@ -145,6 +218,69 @@ export default function BrandingSection({ tenant, flash }: Props) {
             </div>
             <p className="text-xs text-muted-foreground">
               PNG, JPEG, WebP, GIF or SVG, max 500 KB.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="board-headline">Job board headline</Label>
+        <Textarea
+          id="board-headline"
+          rows={2}
+          maxLength={400}
+          value={headline}
+          placeholder={DEFAULT_HEADLINE}
+          onChange={(e) => setHeadline(e.target.value)}
+        />
+        <p className="text-xs text-muted-foreground">
+          The sentence under your organisation name at /t/{tenant.slug}. Leave
+          it empty for the default.
+        </p>
+      </div>
+
+      <div className="grid gap-1.5">
+        <Label>Job board image</Label>
+        <div className="flex items-center gap-3">
+          <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
+            {hero ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={heroImageSources(hero).src} alt="Job board banner" className="size-full object-cover" />
+            ) : (
+              <ImageIcon className="size-6 text-muted-foreground" weight="duotone" />
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <input
+              ref={heroRef}
+              type="file"
+              accept={HERO_IMAGE_ACCEPT}
+              className="hidden"
+              onChange={(e) => {
+                pickHero(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={heroBusy}
+                onClick={() => heroRef.current?.click()}
+              >
+                {heroBusy ? "Uploading…" : hero ? "Replace" : "Upload"}
+              </Button>
+              {hero && (
+                <Button type="button" variant="ghost" disabled={heroBusy} onClick={removeHero}>
+                  Remove
+                </Button>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              A wide banner across the top of your job board. PNG, JPEG, WebP,
+              GIF or AVIF, max 10 MB. It is saved in several sizes; the original
+              is not kept.
             </p>
           </div>
         </div>

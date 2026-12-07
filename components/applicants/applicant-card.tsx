@@ -50,14 +50,14 @@ export default function ApplicantCard({
   return (
     <article
       className="flex min-w-0 flex-col box overflow-hidden border border-border/50 bg-card"
-      style={{ borderTop: `4px solid ${colors?.accent ?? "var(--border)"}` }}
+      style={{ borderLeft: `4px solid ${colors?.accent ?? "var(--border)"}` }}
       data-score={scored ? data.score : undefined}
     >
-      <div className="flex items-start justify-between gap-3 px-4 py-4">
+      <div className="flex items-start justify-between gap-3 px-5 py-4">
         <div className="min-w-0">
           <Link
             href={detail}
-            className="block truncate text-lg font-medium hover:text-primary hover:underline"
+            className="block truncate text-lg font-semibold tracking-tight hover:text-primary hover:underline"
           >
             {data.name}
           </Link>
@@ -71,7 +71,7 @@ export default function ApplicantCard({
       </div>
 
       <div
-        className="px-4 py-4"
+        className="px-5 py-4"
         style={colors ? { backgroundColor: colors.tint } : undefined}
       >
         {scored ? (
@@ -94,7 +94,7 @@ export default function ApplicantCard({
       </div>
 
       {data.summary ? (
-        <div className="bg-muted/60 px-4 py-3">
+        <div className="bg-muted/60 px-5 py-3">
           <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
             {data.summary}
           </p>
@@ -103,8 +103,8 @@ export default function ApplicantCard({
 
       {data.strengths?.length || data.gaps?.length ? (
         <div className="grid grid-cols-2 gap-px bg-border/50">
-          <div className="bg-card px-4 py-3">
-            <p className="measured text-sm text-muted-foreground">strengths</p>
+          <div className="bg-card px-5 py-3">
+            <p className="measured text-xs font-medium uppercase tracking-wide text-muted-foreground">strengths</p>
             <ul className="mt-1.5 flex flex-col gap-1">
               {(data.strengths ?? []).slice(0, 2).map((item) => (
                 <li key={item} className="text-sm text-muted-foreground">
@@ -113,8 +113,8 @@ export default function ApplicantCard({
               ))}
             </ul>
           </div>
-          <div className="bg-card px-4 py-3">
-            <p className="measured text-sm text-muted-foreground">gaps</p>
+          <div className="bg-card px-5 py-3">
+            <p className="measured text-xs font-medium uppercase tracking-wide text-muted-foreground">gaps</p>
             <ul className="mt-1.5 flex flex-col gap-1">
               {(data.gaps ?? []).slice(0, 2).map((item) => (
                 <li key={item} className="text-sm text-muted-foreground">
@@ -126,18 +126,18 @@ export default function ApplicantCard({
         </div>
       ) : null}
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/50 px-4 py-3">
-        <p className="measured truncate text-sm text-cool">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/50 px-5 py-3">
+        <p className="measured truncate text-xs text-cool">
           {data.evaluated ?? data.email}
         </p>
         {data.model ? (
-          <p className="measured text-sm text-muted-foreground">
+          <p className="measured text-xs text-muted-foreground">
             model: {data.model}
           </p>
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/50 px-4 py-3 text-base">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/50 px-5 py-3 text-sm">
         <Link
           href={`${detail}?tab=cv`}
           className="inline-flex items-center gap-1 text-primary hover:underline"

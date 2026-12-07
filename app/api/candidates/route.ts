@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { PRIVACY_POLICY_VERSION } from "@/lib/brand";
 import { inngest } from "@/lib/inngest";
+import { publicJobWhere } from "@/lib/job-visibility";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { createStatusToken } from "@/lib/public-tokens";
@@ -164,7 +165,7 @@ export async function POST(req: NextRequest) {
     }
 
     const job = await prisma.job.findUnique({
-      where: { id: jobId, isActive: true },
+      where: publicJobWhere({ id: jobId }),
       select: { id: true, tenantId: true },
     });
     if (!job) {

@@ -19,7 +19,7 @@ function Pill({ requirement }: { requirement: RequirementPillData }) {
           : "border-border bg-muted/20",
       )}
     >
-      <span className="flex items-start gap-1.5 text-xs font-medium leading-snug">
+      <span className="flex items-start gap-1.5 text-sm font-medium leading-snug">
         <span
           className={cn(
             "mt-px shrink-0 text-xs font-semibold uppercase tracking-wide",
@@ -31,7 +31,7 @@ function Pill({ requirement }: { requirement: RequirementPillData }) {
         <span className="min-w-0">{requirement.text}</span>
       </span>
       {requirement.interpretation && (
-        <span className="text-xs leading-snug text-muted-foreground">
+        <span className="text-sm leading-snug text-muted-foreground">
           {requirement.interpretation}
         </span>
       )}

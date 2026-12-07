@@ -21,6 +21,10 @@ model Tenant {
   primaryColor String?
   /// Company description shown as "About us" on the public job page.
   companyDescription String?
+  /// Sentence under the organisation name on the public job board.
+  heroHeadline String?
+  /// Banner image at the top of the public job board, as a data URL.
+  heroImageUrl String?
   /// Tone/voice description for AI-generated ad copy, set once by the owner.
   toneDescription String?
   /// Pay-as-you-go: billed amount = provider cost x multiplier. Null means the
@@ -99,6 +103,9 @@ model Job {
   expiresAt           DateTime?
   startDate           String?
   isActive            Boolean             @default(true)
+  /// When a Recruiter archived the Job. An archived Job is closed to applicants
+  /// and stays out of the default list, but its Applications are kept.
+  archivedAt          DateTime?
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
   applications        Application[]

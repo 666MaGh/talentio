@@ -27,7 +27,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  serverExternalPackages: ["pino", "pino-pretty", "better-sqlite3", "mammoth"],
+  serverExternalPackages: ["pino", "pino-pretty", "better-sqlite3", "mammoth", "sharp"],
   async headers() {
     return [
       {
