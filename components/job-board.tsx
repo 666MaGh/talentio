@@ -107,21 +107,23 @@ export default async function JobBoard({
         )}
 
         <div className="relative mx-auto flex max-w-6xl px-4 py-16 sm:py-24 md:px-6">
-          <div className="box flex w-full max-w-xl flex-col gap-5 p-6 [--outer-radius:2rem] [--padding:1.5rem] border border-white/60 bg-card/70 backdrop-blur-xl backdrop-saturate-150 supports-backdrop-filter:bg-card/55 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_30px_60px_-30px_rgb(0_0_0/0.35)] dark:border-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_30px_60px_-30px_rgb(0_0_0/0.6)]">
-            {tenant.logoUrl && (
-              <Image
-                src={tenant.logoUrl}
-                alt={`${tenant.name} logo`}
-                width={64}
-                height={64}
-                className="size-16 rounded-lg object-contain"
-                priority
-                unoptimized
-              />
-            )}
-            <div className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1 text-xs font-medium text-primary">
-              <BriefcaseIcon className="size-3.5" weight="fill" />
-              We&apos;re hiring
+          <div className="box flex w-full max-w-xl flex-col gap-5 p-6 [--outer-radius:2rem] [--padding:1.5rem] border border-white/60 bg-card/50 backdrop-blur-xl backdrop-saturate-150 supports-backdrop-filter:bg-card/35 shadow-[inset_0_1px_0_rgb(255_255_255/0.6),0_30px_60px_-30px_rgb(0_0_0/0.35)] dark:border-white/10 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.12),0_30px_60px_-30px_rgb(0_0_0/0.6)]">
+            <div className="flex items-start justify-between gap-4">
+              {tenant.logoUrl && (
+                <Image
+                  src={tenant.logoUrl}
+                  alt={`${tenant.name} logo`}
+                  width={64}
+                  height={64}
+                  className="size-16 rounded-lg object-contain"
+                  priority
+                  unoptimized
+                />
+              )}
+              <div className="ms-auto inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3.5 py-1 text-xs font-medium text-primary">
+                <BriefcaseIcon className="size-3.5" weight="fill" />
+                We&apos;re hiring
+              </div>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-foreground">
               <span className="text-primary">{tenant.name}</span>

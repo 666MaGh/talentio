@@ -105,7 +105,7 @@ export default async function JobOverviewPage({
 
   return (
     <div className="min-h-[89vh] bg-background">
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 md:px-8 md:py-8">
         <Button asChild variant="ghost" className="-ml-2 w-fit text-muted-foreground hover:text-foreground">
           <Link href="/recruiter">
             <CaretLeftIcon data-icon="inline-start" />

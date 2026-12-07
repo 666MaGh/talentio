@@ -321,3 +321,13 @@ sits at the bottom of the sidebar (y=760 at 1280x800).
 ## Round 6: sidebar toggle back in the footer
 
 - Reverted round 5. The collapsed menu's expand/collapse button stays in the sidebar footer, visible in icon mode. The top-bar trigger is removed again; the mobile trigger is unchanged.
+
+## Round 7: recruiter width, kanban header, board glass, brand colour
+
+- Recruiter pages: content container max-w-5xl → max-w-7xl (five pages), so wide screens use the room and tables fit.
+- Kanban column header: px-3 → px-4, py-2.5, so the stage name has room from the column edge.
+- Public board glass card: bg-card/70 → bg-card/50, supports-backdrop-filter bg-card/55 → bg-card/35. "We're hiring" pill sits at the top right of the card.
+- Job board headline field: textarea padding px-3 py-2.5, matching the input.
+- Brand colour: one picked colour now gives a light value (darkened when too light for a white page) and a dark value (lightened when too dark for a near-black page), keeping hue and chroma. Emitted as a scoped stylesheet in components/tenant-theme.tsx, not inline variables. Tests: tests/brand-color.test.ts.
+- `pnpm check`: exit 0, 105 tests (98 + 7 new).
+- Browser: public board checked in a headless screenshot (pill top right). Brand stylesheet checked in the rendered HTML for light and dark values. Kanban header and the recruiter widths were not measured in a browser.
