@@ -53,8 +53,6 @@ type Props = {
   role: string | undefined;
   isSuperAdmin: boolean;
   tenantSlug: string;
-  /** Read-only demo: nothing can be created or changed, and links stay inside /demo. */
-  demo?: boolean;
 };
 
 /**
@@ -149,12 +147,10 @@ export function DashboardClient({
   role,
   isSuperAdmin,
   tenantSlug,
-  demo = false,
 }: Props) {
-  const listingsHref = demo ? "/demo/listings" : "/recruiter";
-  const applicationsHref = demo ? "/demo/applications" : "/recruiter/all";
-  const applicationHref = (id: string) =>
-    demo ? `/demo/applications/${id}` : `/recruiter/applications/${id}`;
+  const listingsHref = "/recruiter";
+  const applicationsHref = "/recruiter/all";
+  const applicationHref = (id: string) => `/recruiter/applications/${id}`;
   const totalApps = chartData.reduce((sum, d) => sum + d.applications, 0);
   const spend = isAiEnabled
     ? `$${aiBilledUsd.toFixed(aiBilledUsd >= 10 ? 2 : 4)}`
@@ -166,38 +162,32 @@ export function DashboardClient({
         title="Dashboard"
         description="Overview of your recruitment activity"
         actions={
-          demo ? (
-            <Button asChild>
-              <Link href="/signup">Create your own account</Link>
+          <>
+            <Button asChild variant="outline">
+              <Link href={`/t/${tenantSlug}`}>
+                <EyeIcon data-icon="inline-start" />
+                Public page
+              </Link>
             </Button>
-          ) : (
-            <>
+            {role === "ADMIN" && (
               <Button asChild variant="outline">
-                <Link href={`/t/${tenantSlug}`}>
-                  <EyeIcon data-icon="inline-start" />
-                  Public page
+                <Link href="/admin">
+                  <GearIcon data-icon="inline-start" />
+                  Settings
                 </Link>
               </Button>
-              {role === "ADMIN" && (
-                <Button asChild variant="outline">
-                  <Link href="/admin">
-                    <GearIcon data-icon="inline-start" />
-                    Settings
-                  </Link>
-                </Button>
-              )}
-              <Button asChild>
-                <Link href="/recruiter/add">
-                  <PlusCircleIcon data-icon="inline-start" />
-                  New listing
-                </Link>
-              </Button>
-            </>
-          )
+            )}
+            <Button asChild>
+              <Link href="/recruiter/add">
+                <PlusCircleIcon data-icon="inline-start" />
+                New listing
+              </Link>
+            </Button>
+          </>
         }
       />
 
-      {(reviewCount > 0 || replyCount > 0) && !demo && (
+      {(reviewCount > 0 || replyCount > 0) && (
         <Link
           href="/recruiter/todo"
           className="box flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border border-primary/40 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -423,7 +413,7 @@ export function DashboardClient({
               <Button asChild variant="outline" className="mt-1">
                 <Link href={listingsHref}>
                   <PlusCircleIcon data-icon="inline-start" />
-                  {demo ? "See the listings" : "Create a listing"}
+                  Create a listing
                 </Link>
               </Button>
             </div>
@@ -453,7 +443,7 @@ export function DashboardClient({
         </div>
       </section>
 
-      {isSuperAdmin && !demo && (
+      {isSuperAdmin && (
         <div>
           <Button asChild variant="ghost">
             <Link href="/admin/platform">

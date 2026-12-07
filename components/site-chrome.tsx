@@ -4,9 +4,10 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 // Routes that draw their own chrome (sidebar and inset header) through
-// components/layout/authenticated-layout.tsx, or app/demo/layout.tsx for the demo. The public header and footer
-// are left out there, so the page does not get two headers.
-const APP_ROUTE = /^\/(dashboard|recruiter|admin|demo)(\/|$)/;
+// components/layout/authenticated-layout.tsx. The public header and footer are
+// left out there, so the page does not get two headers. /demo is not one of
+// them: it is a public page, and the app behind it is /recruiter.
+const APP_ROUTE = /^\/(dashboard|recruiter|admin)(\/|$)/;
 
 export default function SiteChrome({
   header,

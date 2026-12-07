@@ -69,6 +69,8 @@ type Props = {
   requirements?: RequirementData[];
   /** Requirements that cannot be read from a CV, answered Yes/No. */
   conditions?: Condition[];
+  /** False for the demo organisation, whose listings cannot be applied to. */
+  applicationsOpen?: boolean;
 };
 
 type SubmissionState =
@@ -127,7 +129,7 @@ function StepDot({ active, done }: { active?: boolean; done?: boolean }) {
   );
 }
 
-export default function ApplyForm({ job, supportEmail, companyName, companyDescription, requirements = [], conditions = [] }: Props) {
+export default function ApplyForm({ job, supportEmail, companyName, companyDescription, requirements = [], conditions = [], applicationsOpen = true }: Props) {
   const hasConditions = conditions.length > 0;
   const hasQuestions = (job?.screeningQuestions?.length ?? 0) > 0 || hasConditions;
 
@@ -396,7 +398,29 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
 
           {/* Right: form */}
           <div className="md:sticky md:top-20">
-            {state.status === "success" ? (
+            {!applicationsOpen ? (
+              /* The demo organisation: the listing is here to be read. */
+              <Card>
+                <CardHeader>
+                  <BriefcaseIcon className="size-8 text-primary" weight="fill" />
+                  <CardTitle>This is the demo</CardTitle>
+                  <CardDescription>
+                    {companyName ?? "This organisation"} and everyone in it are
+                    fictional, so applications are turned off here — nothing
+                    would happen to one.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3">
+                  <p className="text-sm text-muted-foreground">
+                    Sign in to the demo to see the other side: applications like
+                    this one, the scores, the board and the mail.
+                  </p>
+                  <Button asChild className="w-full">
+                    <Link href="/demo">Start the demo</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : state.status === "success" ? (
               /* ── Success state ── */
               <Card>
                 <CardHeader>

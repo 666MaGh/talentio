@@ -1,5 +1,6 @@
 import { EmailType } from "@/generated/client";
 import { COMPANY_NAME } from "@/lib/brand";
+import { isDemoApplication } from "@/lib/demo";
 import logger from "@/lib/logger";
 import { DEFAULT_EMAIL_TEMPLATES } from "@/lib/email-templates";
 import { prisma } from "@/lib/prisma";
@@ -132,7 +133,10 @@ export async function renderApplicationEmail({
 
 export type SendResult =
   | { status: "sent" }
-  | { status: "skipped"; reason: "no-provider" | "opted-out" | "not-found" };
+  | {
+      status: "skipped";
+      reason: "no-provider" | "opted-out" | "not-found" | "demo";
+    };
 
 /**
  * Sends a transactional email about an Application, based on the stored
@@ -148,6 +152,14 @@ export async function sendApplicationEmail({
   type,
   extraVars,
 }: SendEmailOptions): Promise<SendResult> {
+  // The demo organisation is published for anyone to walk through, so its mail
+  // would go to fictional applicants at addresses nobody reads. Checked before
+  // the provider so a missing key cannot mask it.
+  if (await isDemoApplication(applicationId)) {
+    logger.info({ applicationId, type }, "Email: demo organisation, skipping");
+    return { status: "skipped", reason: "demo" };
+  }
+
   const resend = getResend();
   if (!resend) {
     logger.warn({ applicationId, type }, "Email: RESEND_API_KEY not set, skipping");
@@ -206,6 +218,12 @@ export async function deliverEmail({
   /** The recruiter who wrote it, for the record. Absent for automatic mail. */
   sentBy?: string;
 }): Promise<SendResult> {
+  // Nothing leaves the demo organisation, whoever asked for it.
+  if (await isDemoApplication(applicationId)) {
+    logger.info({ applicationId, type }, "Email: demo organisation, skipping");
+    return { status: "skipped", reason: "demo" };
+  }
+
   const resend = getResend();
   if (!resend) {
     logger.warn({ applicationId, type }, "Email: RESEND_API_KEY not set, skipping");
