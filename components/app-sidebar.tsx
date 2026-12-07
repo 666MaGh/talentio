@@ -1,9 +1,10 @@
 "use client";
 
 import {
+  ArrowLineLeftIcon,
+  ArrowLineRightIcon,
   FingerprintIcon,
   ListChecksIcon,
-  SidebarSimpleIcon,
   SignOutIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
@@ -64,6 +65,7 @@ export default function AppSidebar({
   const initial = (email?.[0] ?? "?").toUpperCase();
   const { setOpenMobile, toggleSidebar, state } = useSidebar();
   const collapseLabel = state === "expanded" ? "Collapse menu" : "Expand menu";
+  const CollapseIcon = state === "expanded" ? ArrowLineLeftIcon : ArrowLineRightIcon;
 
   const counts: Record<string, number> = { "/recruiter/todo": todoCount };
   const visible = APP_NAV.filter(
@@ -175,7 +177,7 @@ export default function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton onClick={toggleSidebar} tooltip={collapseLabel}>
-              <SidebarSimpleIcon />
+              <CollapseIcon />
               <span>{collapseLabel}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
