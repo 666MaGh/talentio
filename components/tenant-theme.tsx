@@ -1,11 +1,11 @@
-import { brandThemeVars } from "@/lib/brand-color";
-import type { CSSProperties } from "react";
+import { TENANT_BRAND_SELECTOR, brandThemeCss } from "@/lib/brand-color";
 
 /**
- * Applies a tenant's brand colour to everything inside it.
+ * Applies a tenant's brand colour to everything inside it, in both themes.
  *
  * Nested instances override the outer one, so the public tenant layout can win
- * over whatever tenant the signed-in user last selected.
+ * over whatever tenant the signed-in user last selected. The stylesheet is
+ * built only from a validated hex colour, so it cannot carry markup.
  */
 export default function TenantTheme({
   color,
@@ -14,11 +14,12 @@ export default function TenantTheme({
   color: string | null | undefined;
   children: React.ReactNode;
 }) {
-  const vars = brandThemeVars(color);
-  if (!vars) return <>{children}</>;
+  const css = brandThemeCss(color);
+  if (!css) return <>{children}</>;
 
   return (
-    <div style={vars as CSSProperties} className="contents">
+    <div className={`${TENANT_BRAND_SELECTOR.slice(1)} contents`}>
+      <style dangerouslySetInnerHTML={{ __html: css }} />
       {children}
     </div>
   );
