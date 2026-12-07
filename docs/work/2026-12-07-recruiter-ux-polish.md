@@ -317,3 +317,7 @@ sits at the bottom of the sidebar (y=760 at 1280x800).
 - `pnpm check`: exit 0, 98 tests.
 - Smoke test on a dev server (copy of dev.db, not the main one): /recruiter, /recruiter/all, /admin, /dashboard, /t/talentio-test and the job page return 200 for the admin; banner upload returns a stored key; /media/<key>/{640,1280,1920,2560}.webp return 200 image/webp; an unknown width and a traversal path return 404; a legacy data-URL banner still renders.
 - Not checked by eye in a browser in this release run.
+
+## Round 6: sidebar toggle back in the footer
+
+- Reverted round 5. The collapsed menu's expand/collapse button stays in the sidebar footer, visible in icon mode. The top-bar trigger is removed again; the mobile trigger is unchanged.

@@ -171,8 +171,8 @@ export default function AppSidebar({
             </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
-        <SidebarSeparator className="group-data-[collapsible=icon]:hidden" />
-        <SidebarMenu className="group-data-[collapsible=icon]:hidden">
+        <SidebarSeparator />
+        <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton onClick={toggleSidebar} tooltip={collapseLabel}>
               <SidebarSimpleIcon />
