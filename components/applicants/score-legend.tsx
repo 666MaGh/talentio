@@ -1,4 +1,4 @@
-import { SCORE_GRADIENT, SCORE_SCALE_ENDS } from "@/lib/scoring";
+import { SCORE_SCALE_ENDS } from "@/lib/scoring";
 
 /** The colour scale the scores use, from perfect (green) to insufficient (dark red). */
 export default function ScoreLegend() {
@@ -11,8 +11,7 @@ export default function ScoreLegend() {
       <span className="shrink-0">{SCORE_SCALE_ENDS.high}</span>
       <span
         aria-hidden
-        className="h-2 w-24 shrink-0 rounded-full sm:w-36"
-        style={{ backgroundImage: SCORE_GRADIENT }}
+        className="score-legend-bar h-2 w-24 shrink-0 rounded-full sm:w-36"
       />
       <span className="shrink-0">{SCORE_SCALE_ENDS.low}</span>
     </div>
