@@ -30,6 +30,7 @@
     "db:migrate": "prisma migrate dev --schema=schema/schema.prisma",
     "db:seed": "tsx scripts/seed.ts",
     "db:generate": "prisma generate --schema=schema/schema.prisma",
+    "db:import-sqlite": "tsx scripts/migrate-sqlite-to-pg.ts",
     "prepare": "husky",
     "typecheck": "tsc --noEmit",
     "check": "pnpm lint && pnpm typecheck && pnpm test"
