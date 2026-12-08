@@ -60,6 +60,15 @@ if [ ! -f data/.pg-import-done ]; then
   '
 fi
 
-docker compose up -d --force-recreate app
+docker compose up -d --force-recreate --no-deps app
+
+# The swap must be real: verify the running container uses the image this
+# deploy built, so a silent compose no-op cannot ship the old build.
+running=$(docker inspect talentio-app --format '{{.Image}}' | cut -c8-19)
+expected=$(docker image inspect talentio:current --format '{{.Id}}' | cut -c8-19)
+if [ "$running" != "$expected" ]; then
+  echo "ERROR: talentio-app runs ${running:-nothing}, expected $expected"
+  exit 1
+fi
 REMOTE
 echo "deployed. check: curl -sI https://talentio.cloud/login | head -1"
