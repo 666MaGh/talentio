@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { loadApplications } from "@/lib/application-data";
@@ -8,7 +9,7 @@ import { notFound } from "next/navigation";
 import PageHeader from "@/components/layout/page-header";
 import Board from "./Board";
 
-export default async function JobBoardPage({
+export default withDbContextScope(async function JobBoardPage({
   params,
 }: {
   params: Promise<{ jobId: string }>;
@@ -73,4 +74,4 @@ export default async function JobBoardPage({
       </main>
     </div>
   );
-}
+});

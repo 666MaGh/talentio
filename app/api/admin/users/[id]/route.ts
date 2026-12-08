@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant } from "@/lib/tenant";
 import { NextRequest, NextResponse } from "next/server";
@@ -8,7 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
  * deleting the account globally from a tenant admin screen would be a
  * cross-tenant destructive action.
  */
-export async function DELETE(
+export const DELETE = withDbContextScope(async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -45,4 +46,4 @@ export async function DELETE(
 
   await prisma.membership.delete({ where: { id: membership.id } });
   return new NextResponse(null, { status: 204 });
-}
+});

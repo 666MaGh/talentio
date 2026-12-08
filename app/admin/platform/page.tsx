@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import {
   MICRO,
   PLATFORM_KEYS,
@@ -11,7 +12,7 @@ import { isSuperAdminEmail } from "@/lib/super-admin";
 import { redirect } from "next/navigation";
 import PlatformPanel, { type TenantRow } from "./PlatformPanel";
 
-export default async function PlatformPage() {
+export default withDbContextScope(async function PlatformPage() {
   // A platform admin may belong to no organisation, so this page needs a
   // session but not an active tenant.
   const session = await requirePageSession();
@@ -57,4 +58,4 @@ export default async function PlatformPage() {
       tenants={rows}
     />
   );
-}
+});

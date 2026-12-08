@@ -1,4 +1,4 @@
-import { runWithDbContext, setDbContext } from "@/lib/db-context";
+import { runWithDbContext, updateDbContext, withDbContextScope } from "@/lib/db-context";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { createStatusToken, verifyStatusToken } from "@/lib/public-tokens";
@@ -13,7 +13,7 @@ import { NextRequest, NextResponse } from "next/server";
  * Recruiters and any stored evaluation is deleted. The request is authorised by
  * the Applicant's own status token, not by a session.
  */
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const ip = getRequestIp(req.headers);
   const limit = consumeRateLimit(
     "review-without-ai",
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  setDbContext({ tenantId: application.tenantId });
+  updateDbContext({ tenantId: application.tenantId });
 
   await prisma.$transaction([
     prisma.application.update({
@@ -86,4 +86,4 @@ export async function POST(req: NextRequest) {
     ok: true,
     statusPath: `/status/${createStatusToken(application.id)}`,
   });
-}
+});

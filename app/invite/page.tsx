@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth";
-import { setDbContext } from "@/lib/db-context";
+import { updateDbContext, withDbContextScope } from "@/lib/db-context";
 import { verifyInviteToken } from "@/lib/invite-token";
 import { prisma } from "@/lib/prisma";
 import { AcceptInvite } from "./accept-invite";
@@ -15,7 +15,7 @@ function Notice({ title, body }: { title: string; body: string }) {
   );
 }
 
-export default async function InvitePage({
+export default withDbContextScope(async function InvitePage({
   searchParams,
 }: {
   searchParams: Promise<{ token?: string }>;
@@ -68,7 +68,7 @@ export default async function InvitePage({
     );
   }
 
-  setDbContext({ userId: sessionUserId });
+  updateDbContext({ userId: sessionUserId });
 
   return <AcceptInvite token={token} orgName={tenant.name} role={payload.role} />;
-}
+});

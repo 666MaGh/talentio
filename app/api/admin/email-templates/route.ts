@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { EmailType } from "@/generated/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -6,7 +7,7 @@ import { NextResponse } from "next/server";
 
 // The membership role is read per request below, not the role frozen into
 // the JWT at sign-in: a demoted admin loses access without a re-login.
-export async function GET() {
+export const GET = withDbContextScope(async function GET() {
   const session = await auth();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -32,4 +33,4 @@ export async function GET() {
   }
 
   return NextResponse.json(map);
-}
+});

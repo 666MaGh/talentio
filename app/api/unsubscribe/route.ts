@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { runWithDbContext, setDbContext } from "@/lib/db-context";
+import { runWithDbContext, updateDbContext, withDbContextScope } from "@/lib/db-context";
 import { verifyUnsubscribeToken } from "@/lib/public-tokens";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -8,7 +8,7 @@ import { NextRequest, NextResponse } from "next/server";
  *
  * Shows a confirmation page for the unsubscribe request.
  */
-export async function GET(req: NextRequest) {
+export const GET = withDbContextScope(async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token");
 
   if (!token) {
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
   if (!application) {
     return new NextResponse("Not found.", { status: 404, headers: { "Content-Type": "text/plain" } });
   }
-  setDbContext({ tenantId: application.tenantId });
+  updateDbContext({ tenantId: application.tenantId });
 
   // Verified tokens are base64url and cannot carry markup, but the escape
   // keeps the attribute safe even if the token format ever changes.
@@ -59,14 +59,14 @@ export async function GET(req: NextRequest) {
 </html>`;
 
   return new NextResponse(html, { headers: { "Content-Type": "text/html" } });
-}
+});
 
 /**
  * POST /api/unsubscribe
  *
  * Confirms the unsubscribe request and updates emailOptOut=true.
  */
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const formData = await req.formData();
   const token = formData.get("token");
 
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
     return new NextResponse("Not found.", { status: 404, headers: { "Content-Type": "text/plain" } });
   }
 
-  setDbContext({ tenantId: application.tenantId });
+  updateDbContext({ tenantId: application.tenantId });
   await prisma.application.update({ where: { id: applicationId }, data: { emailOptOut: true } });
 
   const html = `<!DOCTYPE html>
@@ -110,4 +110,4 @@ export async function POST(req: NextRequest) {
 </html>`;
 
   return new NextResponse(html, { headers: { "Content-Type": "text/html" } });
-}
+});

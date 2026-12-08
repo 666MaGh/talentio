@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant } from "@/lib/tenant";
@@ -11,7 +12,7 @@ const UPLOADS_DIR = path.join(process.cwd(), "private", "uploads");
 const DOCX_MIME =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-export async function GET(
+export const GET = withDbContextScope(async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ filename: string }> },
 ) {
@@ -72,4 +73,4 @@ export async function GET(
       "Cache-Control": "no-store",
     },
   });
-}
+});

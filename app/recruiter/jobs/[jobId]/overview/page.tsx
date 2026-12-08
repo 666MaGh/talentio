@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import ListingArchive from "@/app/recruiter/ListingArchive";
 import ListingPublication from "@/app/recruiter/ListingPublication";
 import PageHeader from "@/components/layout/page-header";
@@ -43,7 +44,7 @@ function List({ title, items }: { title: string; items: string[] }): React.React
  * One listing at a glance: what was advertised, what is asked, and where its
  * applications stand.
  */
-export default async function JobOverviewPage({
+export default withDbContextScope(async function JobOverviewPage({
   params,
 }: {
   params: Promise<{ jobId: string }>;
@@ -220,4 +221,4 @@ export default async function JobOverviewPage({
       </main>
     </div>
   );
-}
+});

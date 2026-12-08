@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
@@ -17,7 +18,7 @@ async function getCurrentDbUser(session: Session | null) {
   });
 }
 
-export async function PATCH(
+export const PATCH = withDbContextScope(async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -108,9 +109,9 @@ export async function PATCH(
     logger.error({ err }, "API: PATCH /api/job-listings/[id] error");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});
 
-export async function DELETE(
+export const DELETE = withDbContextScope(async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -149,5 +150,5 @@ export async function DELETE(
     logger.error({ err }, "API: DELETE /api/job-listings/[id] error");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});
 

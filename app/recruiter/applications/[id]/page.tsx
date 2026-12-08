@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import type { ApplicantTab, SentItem } from "@/components/applicants/applicant-view";
 import DocumentPanel from "@/components/applicants/document-panel";
 import { loadApplications } from "@/lib/application-data";
@@ -22,7 +23,7 @@ const EMAIL_LABELS: Record<string, string> = {
  * `?tab=cv` opens a given tab, so links from the Board and the list land on it;
  * `&compose=interview` also opens the invitation draft, for the to-do that asks for it.
  */
-export default async function ApplicantPage({
+export default withDbContextScope(async function ApplicantPage({
   params,
   searchParams,
 }: {
@@ -118,4 +119,4 @@ export default async function ApplicantPage({
       />
     </div>
   );
-}
+});

@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
@@ -39,7 +40,7 @@ async function generateUniqueSlug(
 
 const PAGE_SIZE = 10;
 
-export async function GET(req: NextRequest) {
+export const GET = withDbContextScope(async function GET(req: NextRequest) {
   const active = await getActiveTenant();
   if (!active) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -114,9 +115,9 @@ export async function GET(req: NextRequest) {
     page,
     totalPages: Math.max(1, Math.ceil(total / limit)),
   });
-}
+});
 
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const session = await auth();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -197,5 +198,5 @@ export async function POST(req: NextRequest) {
     logger.error({ err }, "API: POST /api/job-listings error");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});
 

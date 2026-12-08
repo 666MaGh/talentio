@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
 import { isDemoTenantId } from "@/lib/demo";
 import { DEMO_READ_ONLY_MESSAGE } from "@/lib/demo-account";
@@ -29,7 +30,7 @@ const MAX_REQUIREMENTS = 20;
 const MAX_REQUIREMENT_CHARS = 500;
 const MAX_TONE_CHARS = 2000;
 
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const session = await auth();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -214,4 +215,4 @@ Keep the total length under 800 words. Do not wrap the HTML in a code block or m
       { status: 502 },
     );
   }
-}
+});

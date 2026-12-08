@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
 import { BOOKING_URL_KEY, isValidBookingUrl } from "@/lib/booking";
 import { prisma } from "@/lib/prisma";
@@ -27,7 +28,7 @@ async function requireTenantAdmin() {
   return { session, active };
 }
 
-export async function GET() {
+export const GET = withDbContextScope(async function GET() {
   const { error } = await requireTenantAdmin();
   if (error) return error;
 
@@ -38,7 +39,7 @@ export async function GET() {
   const map: Record<string, string> = { ...DEFAULTS };
   for (const row of rows) map[row.key] = row.value;
   return NextResponse.json(map);
-}
+});
 
 const updateSchema = z.object({
   RETENTION_DAYS: z.coerce.number().int().min(1).max(3650),
@@ -51,7 +52,7 @@ const updateSchema = z.object({
     .optional(),
 });
 
-export async function PUT(req: NextRequest) {
+export const PUT = withDbContextScope(async function PUT(req: NextRequest) {
   const { active, error } = await requireTenantAdmin();
   if (error) return error;
   const tenantId = active!.tenant.id;
@@ -88,4 +89,4 @@ export async function PUT(req: NextRequest) {
     RETENTION_DAYS: parsed.data.RETENTION_DAYS,
     [BOOKING_URL_KEY]: bookingUrl ?? "",
   });
-}
+});

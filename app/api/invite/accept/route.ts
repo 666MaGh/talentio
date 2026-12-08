@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth";
-import { setDbContext } from "@/lib/db-context";
+import { updateDbContext, withDbContextScope } from "@/lib/db-context";
 import { verifyInviteToken } from "@/lib/invite-token";
 import { prisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -13,7 +13,7 @@ import { NextRequest, NextResponse } from "next/server";
  * that account, while signed in, can turn it into a Membership. Accepting
  * twice is a no-op, so a reopened link or a retried request changes nothing.
  */
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const session = await auth();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  setDbContext({ userId });
+  updateDbContext({ userId });
 
   const limit = consumeRateLimit("invite-accept", userId, 10, 60 * 60 * 1000);
   if (!limit.allowed) {
@@ -77,4 +77,4 @@ export async function POST(req: NextRequest) {
   await setActiveTenant(payload.tenantId);
 
   return NextResponse.json({ ok: true, tenantName: tenant.name });
-}
+});

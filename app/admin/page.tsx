@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { MICRO, getPlatformSettings, monthUsage, resolvePricing } from "@/lib/llm-billing";
 import { requirePageTenant } from "@/lib/page-guard";
 import { prisma } from "@/lib/prisma";
@@ -7,7 +8,7 @@ import AdminPanel from "./AdminPanel";
 
 const DEFAULTS: Record<string, string> = { RETENTION_DAYS: "90" };
 
-export default async function AdminPage() {
+export default withDbContextScope(async function AdminPage() {
   // The owner role lives on the membership, not on the user row: the same
   // person can be a recruiter in another tenant. Branding, team and data
   // settings belong to the owner; the owner can still work as a recruiter.
@@ -95,4 +96,4 @@ export default async function AdminPage() {
       stats={{ jobCount, applicationCount, evaluationCount }}
     />
   );
-}
+});

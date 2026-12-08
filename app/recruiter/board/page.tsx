@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import PageHeader from "@/components/layout/page-header";
@@ -11,7 +12,7 @@ export const metadata = {
 };
 
 /** Every application the signed-in recruiter can see, on one Board. */
-export default async function KanbanPage({
+export default withDbContextScope(async function KanbanPage({
   searchParams,
 }: {
   searchParams: Promise<{ job?: string }>;
@@ -67,4 +68,4 @@ export default async function KanbanPage({
       </main>
     </div>
   );
-}
+});

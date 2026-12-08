@@ -1,9 +1,9 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 /**
- * The row-level-security context a query runs under. Set once per request
- * (or per background job) and applied to every database connection by
- * lib/pg-pool.ts; the Postgres policies in schema/rls.sql read it.
+ * The row-level-security context a query runs under. Applied to every
+ * database connection by lib/pg-pool.ts; the Postgres policies in
+ * schema/rls.sql read it.
  */
 export type DbContext = {
   userId?: string;
@@ -32,9 +32,39 @@ export function runWithDbContext<T>(ctx: DbContext, fn: () => Promise<T>): Promi
 }
 
 /**
- * Sets the context for the rest of the current async chain. Route handlers
- * call getActiveTenant() early; setting the store there (instead of wrapping
- * every handler) covers every query the handler runs afterwards.
+ * Opens a context scope around an entire request handler.
+ *
+ * Next resets the async context at await boundaries: anything set inside
+ * getActiveTenant() (enterWith or a nested run) is gone by the time the rest
+ * of the handler runs. A scope held open around the whole handler body is the
+ * only thing that survives, so handlers are wrapped in this and
+ * updateDbContext() then mutates the one object every later query reads.
+ */
+export function withDbContextScope<H extends (...args: never[]) => Promise<unknown>>(
+  handler: H,
+): H {
+  return (async (...args: Parameters<H>) =>
+    storage.run({} satisfies DbContext, () => handler(...args))) as H;
+}
+
+/**
+ * Updates the context of the open scope. Only meaningful inside
+ * withDbContextScope; outside one it sets a fresh ambient context, which
+ * survives only within the current async frame.
+ */
+export function updateDbContext(patch: Partial<DbContext>): void {
+  const store = storage.getStore();
+  if (store) {
+    Object.assign(store, patch);
+    return;
+  }
+  storage.enterWith({ ...currentDbContext(), ...patch });
+}
+
+/**
+ * Sets the context of the current async frame explicitly — for single blocks
+ * whose queries all happen inside one function, such as token-authenticated
+ * webhooks. Request handlers must use withDbContextScope instead.
  */
 export function setDbContext(ctx: DbContext): void {
   storage.enterWith(ctx);

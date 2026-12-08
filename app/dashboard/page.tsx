@@ -1,9 +1,10 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { loadDashboardData } from "@/lib/dashboard-data";
 import { requirePageTenant } from "@/lib/page-guard";
 import { loadTodos } from "@/lib/todos";
 import { DashboardClient } from "./DashboardClient";
 
-export default async function DashboardPage() {
+export default withDbContextScope(async function DashboardPage() {
   const { session, active } = await requirePageTenant();
   const isAdmin = active.membership.role === "ADMIN";
   const data = await loadDashboardData(
@@ -27,4 +28,4 @@ export default async function DashboardPage() {
       tenantSlug={active.tenant.slug}
     />
   );
-}
+});

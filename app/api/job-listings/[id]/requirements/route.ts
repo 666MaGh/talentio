@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { requirementsSchema } from "@/lib/schemas";
-import { runWithDbContext } from "@/lib/db-context";
+import { runWithDbContext, withDbContextScope } from "@/lib/db-context";
 import { getActiveTenant } from "@/lib/tenant";
 import type { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
@@ -23,7 +23,7 @@ async function getCurrentDbUser(session: Session | null) {
  * a set rather than patched one at a time. Existing Evaluations keep the
  * requirement text in their findings snapshot and remain readable.
  */
-export async function PUT(
+export const PUT = withDbContextScope(async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -114,4 +114,4 @@ export async function PUT(
       },
     }),
   });
-}
+});

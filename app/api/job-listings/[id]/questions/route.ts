@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth";
-import { runWithDbContext, setDbContext } from "@/lib/db-context";
+import { runWithDbContext, updateDbContext, withDbContextScope } from "@/lib/db-context";
 import { publicJobWhere } from "@/lib/job-visibility";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant } from "@/lib/tenant";
@@ -20,7 +20,7 @@ const putBodySchema = z.object({
   questions: z.array(questionSchema).max(20),
 });
 
-export async function GET(
+export const GET = withDbContextScope(async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -54,7 +54,7 @@ export async function GET(
     if (!job) {
       return NextResponse.json({ questions: [] });
     }
-    setDbContext({ tenantId: job.tenantId });
+    updateDbContext({ tenantId: job.tenantId });
   }
 
   const questions = await prisma.screeningQuestion.findMany({
@@ -73,9 +73,9 @@ export async function GET(
   });
 
   return NextResponse.json({ questions });
-}
+});
 
-export async function PUT(
+export const PUT = withDbContextScope(async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -165,4 +165,4 @@ export async function PUT(
   );
 
   return NextResponse.json({ ok: true });
-}
+});

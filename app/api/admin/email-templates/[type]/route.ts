@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { EmailType } from "@/generated/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -17,7 +18,7 @@ const updateSchema = z.object({
 
 const VALID_TYPES = new Set(Object.values(EmailType));
 
-export async function PUT(
+export const PUT = withDbContextScope(async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ type: string }> },
 ) {
@@ -79,4 +80,4 @@ export async function PUT(
     subject: template.subject,
     body: template.body,
   });
-}
+});

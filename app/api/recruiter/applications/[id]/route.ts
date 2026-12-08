@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
@@ -12,7 +13,7 @@ import { NextRequest, NextResponse } from "next/server";
  * and moving an Application never sends an email — messaging is a separate,
  * explicit step.
  */
-export async function PATCH(
+export const PATCH = withDbContextScope(async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -88,4 +89,4 @@ export async function PATCH(
   );
 
   return NextResponse.json(updated);
-}
+});

@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant, setActiveTenant } from "@/lib/tenant";
 import { NextRequest, NextResponse } from "next/server";
@@ -8,7 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
  * Sets the active organisation. Membership is verified server-side, so a caller
  * cannot move themselves into a tenant they do not belong to.
  */
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const tenantId = (body as { tenantId?: string } | null)?.tenantId;
   if (!tenantId) {
@@ -24,7 +25,7 @@ export async function POST(req: NextRequest) {
   }
 
   return NextResponse.json({ ok: true });
-}
+});
 
 /** A logo has to stay small: it is read on every page render. */
 const MAX_LOGO_CHARS = 700_000; // ~512 KB of image data
@@ -37,7 +38,7 @@ const LOGO_DATA_URL = /^data:image\/(png|jpeg|webp|gif|svg\+xml);base64,[A-Za-z0
  * and colour are the owner's to set. The owner can of course also work as a
  * recruiter — this is a permission, not a separate mode.
  */
-export async function PATCH(req: NextRequest) {
+export const PATCH = withDbContextScope(async function PATCH(req: NextRequest) {
   const active = await getActiveTenant();
   if (!active) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -153,4 +154,4 @@ export async function PATCH(req: NextRequest) {
   });
 
   return NextResponse.json(updated);
-}
+});

@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth";
-import { runWithDbContext, setDbContext } from "@/lib/db-context";
+import { runWithDbContext, updateDbContext, withDbContextScope } from "@/lib/db-context";
 import { PRIVACY_POLICY_VERSION } from "@/lib/brand";
 import { isDemoTenantId } from "@/lib/demo";
 import { inngest } from "@/lib/inngest";
@@ -130,7 +130,7 @@ async function triggerApplicationEvaluation(applicationId: string) {
   }
 }
 
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const name = formData.get("name");
@@ -191,7 +191,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    setDbContext({ tenantId: job.tenantId });
+    updateDbContext({ tenantId: job.tenantId });
 
     const requestIp = getRequestIp(req.headers);
     const ipLimit = consumeRateLimit(
@@ -498,9 +498,9 @@ export async function POST(req: NextRequest) {
     logger.error({ err }, "API: POST /api/candidates error");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});
 
-export async function GET() {
+export const GET = withDbContextScope(async function GET() {
   const session = await auth();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -540,4 +540,4 @@ export async function GET() {
     },
   });
   return NextResponse.json(applications);
-}
+});

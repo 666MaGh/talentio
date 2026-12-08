@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
 import { createInviteToken } from "@/lib/invite-token";
 import { sendMembershipInvite } from "@/lib/email";
@@ -25,7 +26,7 @@ async function requireTenantAdmin() {
   return { session, active };
 }
 
-export async function GET() {
+export const GET = withDbContextScope(async function GET() {
   const { error } = await requireTenantAdmin();
   if (error) return error;
 
@@ -50,7 +51,7 @@ export async function GET() {
       createdAt: m.createdAt,
     })),
   );
-}
+});
 
 const createSchema = z.object({
   email: z.string().email(),
@@ -58,7 +59,7 @@ const createSchema = z.object({
   role: z.enum(["RECRUITER", "ADMIN"]).default("RECRUITER"),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const { error } = await requireTenantAdmin();
   if (error) return error;
 
@@ -118,4 +119,4 @@ export async function POST(req: NextRequest) {
     select: { id: true, email: true, role: true, createdAt: true },
   });
   return NextResponse.json(user, { status: 201 });
-}
+});
