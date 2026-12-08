@@ -46,7 +46,8 @@ done
 docker compose run --rm --no-deps --entrypoint sh app -c "npx prisma migrate deploy"
 docker compose run --rm --no-deps --entrypoint sh app -c "./node_modules/.bin/tsx scripts/apply-rls.ts"
 
-# One-time import of the SQLite data. Marker file keeps it idempotent.
+# One-time import of the SQLite data. Marker file keeps it idempotent; it is
+# written inside the container because /data belongs to the container user.
 if [ ! -f data/.pg-import-done ]; then
   echo "→ importing SQLite data into Postgres…"
   docker compose run --rm --no-deps -e SQLITE_PATH=/data/app.db --entrypoint sh app -c '
@@ -55,8 +56,8 @@ if [ ! -f data/.pg-import-done ]; then
     else
       NODE_OPTIONS=--experimental-sqlite ./node_modules/.bin/tsx scripts/migrate-sqlite-to-pg.ts
     fi
+    touch /data/.pg-import-done
   '
-  touch data/.pg-import-done
 fi
 
 docker compose up -d app

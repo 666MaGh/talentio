@@ -156,14 +156,13 @@ function parseSqliteDate(value: string): Date {
 }
 
 /** Stable JSON: sorted keys, Dates as ISO, BigInt as string — so the source
- * and the imported target compare equal regardless of read order. */
+ * and the imported target compare equal regardless of read order. Tables
+ * without an id column are sorted by their whole canonical row. */
 function canonicalize(rows: unknown[]): string {
-  const sorted = [...rows].sort((a, b) =>
-    String((a as Record<string, unknown>).id).localeCompare(
-      String((b as Record<string, unknown>).id),
-    ),
-  );
-  return JSON.stringify(sorted.map(stableValue));
+  const sorted = rows
+    .map(stableValue)
+    .sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : 1));
+  return JSON.stringify(sorted);
 }
 
 function stableValue(value: unknown): unknown {
