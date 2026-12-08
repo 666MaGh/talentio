@@ -382,12 +382,12 @@
 /* Score legend: perfect (green) on the left, insufficient (dark red) on the right.
    Browsers without `in oklch` gradient interpolation get the same stops, blended in sRGB. */
 .score-legend-bar {
-  background-image: linear-gradient(to left, oklch(0.36 0.13 25) 0%, oklch(0.66 0.15 95) 50%, oklch(0.52 0.16 150) 100%);
+  background-image: linear-gradient(to left, oklch(36% 0.13 25) 0%, oklch(90% 0.2 95) 45%, oklch(90% 0.2 95) 55%, oklch(52% 0.16 150) 100%);
 }
 
 @supports (background-image: linear-gradient(to left in oklch, red, blue)) {
   .score-legend-bar {
-    background-image: linear-gradient(to left in oklch, oklch(0.36 0.13 25) 0%, oklch(0.66 0.15 95) 50%, oklch(0.52 0.16 150) 100%);
+    background-image: linear-gradient(to left in oklch, oklch(36% 0.13 25), oklch(90% 0.2 95) 45%, oklch(90% 0.2 95) 55%, oklch(52% 0.16 150));
   }
 }
 

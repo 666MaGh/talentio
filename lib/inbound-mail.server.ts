@@ -1,5 +1,6 @@
 import { sendReplyNotice } from "@/lib/email";
 import type { InboundDeps } from "@/lib/inbound-email";
+import { runWithDbContext } from "@/lib/db-context";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { Resend } from "resend";
@@ -32,17 +33,24 @@ async function noticeRecipients(applicationId: string): Promise<string[]> {
 /** The real dependencies: the database, the provider's receiving API and a mail copy. */
 export function inboundDeps(resend: Resend): InboundDeps {
   return {
+    // The webhook has no session and no tenant until the signed reply address
+    // resolves one: the dedup check and the anchor lookup run bypassed, and
+    // everything after runs under the application's tenant.
     alreadyStored: async (emailId) =>
-      (await prisma.message.findUnique({
-        where: { resendId: emailId },
-        select: { id: true },
-      })) !== null,
+      runWithDbContext({ bypass: true }, async () =>
+        (await prisma.message.findUnique({
+          where: { resendId: emailId },
+          select: { id: true },
+        })) !== null,
+      ),
 
     findApplication: (id) =>
-      prisma.application.findUnique({
-        where: { id },
-        select: { id: true, tenantId: true },
-      }),
+      runWithDbContext({ bypass: true }, async () =>
+        prisma.application.findUnique({
+          where: { id },
+          select: { id: true, tenantId: true, email: true },
+        }),
+      ),
 
     fetchMail: async (emailId) => {
       const { data, error } = await resend.emails.receiving.get(emailId);
@@ -61,7 +69,9 @@ export function inboundDeps(resend: Resend): InboundDeps {
 
     store: async (row) => {
       try {
-        await prisma.message.create({ data: { ...row, direction: "IN" } });
+        await runWithDbContext({ tenantId: row.tenantId }, async () => {
+          await prisma.message.create({ data: { ...row, direction: "IN" } });
+        });
         return true;
       } catch (err) {
         // A concurrent delivery stored it first: the unique id says so.
@@ -72,21 +82,23 @@ export function inboundDeps(resend: Resend): InboundDeps {
 
     notify: async (row) => {
       try {
-        const application = await prisma.application.findUnique({
-          where: { id: row.applicationId },
-          select: { name: true, job: { select: { title: true } } },
-        });
-        const recipients = await noticeRecipients(row.applicationId);
-        for (const to of recipients) {
-          await sendReplyNotice({
-            to,
-            applicantName: application?.name ?? row.fromAddr,
-            jobTitle: application?.job?.title ?? "General Position",
-            subject: row.subject,
-            text: row.text,
-            url: `${APP_URL}/recruiter/applications/${row.applicationId}?tab=messages`,
+        await runWithDbContext({ tenantId: row.tenantId }, async () => {
+          const application = await prisma.application.findUnique({
+            where: { id: row.applicationId },
+            select: { name: true, job: { select: { title: true } } },
           });
-        }
+          const recipients = await noticeRecipients(row.applicationId);
+          for (const to of recipients) {
+            await sendReplyNotice({
+              to,
+              applicantName: application?.name ?? row.fromAddr,
+              jobTitle: application?.job?.title ?? "General Position",
+              subject: row.subject,
+              text: row.text,
+              url: `${APP_URL}/recruiter/applications/${row.applicationId}?tab=messages`,
+            });
+          }
+        });
       } catch (err) {
         // The reply is stored and shows in the to-do list; a failed copy must not
         // make the provider send the webhook again.

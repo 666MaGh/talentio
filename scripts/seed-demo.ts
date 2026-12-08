@@ -12,14 +12,17 @@
  *
  * Run with: npx tsx scripts/seed-demo.ts
  */
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { PrismaPg } from "@prisma/adapter-pg";
 import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaClient } from "../generated/client";
 import { DEMO_EMAIL, DEMO_PASSWORD } from "../lib/demo-account";
 
-const dbUrl = process.env.DATABASE_URL ?? "file:./dev.db";
-const adapter = new PrismaBetterSqlite3({ url: dbUrl });
+const connectionString =
+  process.env.DATABASE_ADMIN_URL ??
+  process.env.DATABASE_URL ??
+  "postgres://talentio:talentio@localhost:5433/talentio";
+const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
 const DEMO_SLUG = "demo";

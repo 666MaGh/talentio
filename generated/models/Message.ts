@@ -549,6 +549,7 @@ export type MessageCreateOrConnectWithoutApplicationInput = {
 
 export type MessageCreateManyApplicationInputEnvelope = {
   data: Prisma.MessageCreateManyApplicationInput | Prisma.MessageCreateManyApplicationInput[]
+  skipDuplicates?: boolean
 }
 
 export type MessageUpsertWithWhereUniqueWithoutApplicationInput = {
@@ -1421,6 +1422,7 @@ export type MessageCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * The data used to create many Messages.
    */
   data: Prisma.MessageCreateManyInput | Prisma.MessageCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1439,6 +1441,7 @@ export type MessageCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many Messages.
    */
   data: Prisma.MessageCreateManyInput | Prisma.MessageCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

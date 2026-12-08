@@ -46,7 +46,7 @@ export const signupSchema = z.object({
 
 export const jobSchema = z.object({
   title: z.string().min(1, "Title is required").max(100),
-  description: z.string().min(1, "Description is required"),
+  description: z.string().min(1, "Description is required").max(100_000, "Description must be at most 100,000 characters"),
   location: z.string().optional(),
   salaryRange: z.string().max(100).optional(),
   publishedAt: z.string().optional(),

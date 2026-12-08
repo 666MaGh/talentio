@@ -24,6 +24,10 @@ fi
 echo "→ Running database migrations…"
 npx prisma migrate deploy
 
+# Roles, grants and row-level-security policies. Idempotent; the app's boot
+# guard refuses to serve without them, so this must succeed first.
+./node_modules/.bin/tsx scripts/apply-rls.ts
+
 if [ "${SEED_ON_START:-false}" = "true" ]; then
 	if [ -z "$SEED_ADMIN_PASSWORD" ]; then
 		echo "❌ SEED_ADMIN_PASSWORD is required when SEED_ON_START=true." >&2

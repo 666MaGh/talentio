@@ -1,3 +1,4 @@
+import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
 
 /**
@@ -8,7 +9,12 @@ import { NextResponse } from "next/server";
  *     tags:
  *       - Meta
  */
-export function GET() {
+export async function GET() {
+  const session = await auth();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const spec = {
     openapi: "3.0.0",
     info: {

@@ -36,6 +36,13 @@ export default function AddUserForm({ onUserAdded, flash }: Props) {
         return;
       }
       const user = await res.json();
+      if (user.invited) {
+        setNewEmail("");
+        setNewPassword("");
+        setNewRole("RECRUITER");
+        flash(`Invitation sent to ${user.email} — it is accepted from their own login.`, "ok");
+        return;
+      }
       onUserAdded(user);
       setNewEmail("");
       setNewPassword("");

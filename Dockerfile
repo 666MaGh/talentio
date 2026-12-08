@@ -1,7 +1,6 @@
 # ─── Stage 1: Install ALL dependencies (needed for build) ────────────────────
-# Includes build tools required by the native better-sqlite3 module.
 FROM node:22-alpine AS deps
-RUN apk add --no-cache libc6-compat python3 make g++
+RUN apk add --no-cache libc6-compat
 RUN corepack enable && corepack prepare pnpm@10.18.1 --activate
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
@@ -19,7 +18,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 # Prisma 7 resolves DATABASE_URL at generate time — a placeholder is enough
-ENV DATABASE_URL="file:/tmp/build-placeholder.db"
+ENV DATABASE_URL="postgres://placeholder:placeholder@localhost:5432/placeholder"
 RUN pnpm prisma generate --schema=schema/schema.prisma \
  && pnpm run build
 
@@ -33,7 +32,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 # Override at runtime via -e / docker-compose environment:
-ENV DATABASE_URL="file:/data/app.db"
+ENV DATABASE_URL="postgres://talentio:talentio@db:5432/talentio"
 
 RUN addgroup --system --gid 1001 nodejs \
  && adduser  --system --uid 1001 nextjs
@@ -43,8 +42,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public        ./public
 
-# Full production node_modules — ensures better-sqlite3 native module, Prisma CLI,
-# and @prisma/adapter-better-sqlite3 are all present at runtime
+# Full production node_modules — ensures the Prisma CLI and @prisma/adapter-pg
+# are present at runtime
 COPY --from=deps-prod --chown=nextjs:nodejs /app/node_modules ./node_modules
 
 # Prisma schema, generated client, and config (required by migrate deploy)

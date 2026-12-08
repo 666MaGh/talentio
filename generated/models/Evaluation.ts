@@ -803,6 +803,7 @@ export type EvaluationCreateOrConnectWithoutTenantInput = {
 
 export type EvaluationCreateManyTenantInputEnvelope = {
   data: Prisma.EvaluationCreateManyTenantInput | Prisma.EvaluationCreateManyTenantInput[]
+  skipDuplicates?: boolean
 }
 
 export type EvaluationUpsertWithWhereUniqueWithoutTenantInput = {
@@ -1871,6 +1872,7 @@ export type EvaluationCreateManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * The data used to create many Evaluations.
    */
   data: Prisma.EvaluationCreateManyInput | Prisma.EvaluationCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1889,6 +1891,7 @@ export type EvaluationCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Exte
    * The data used to create many Evaluations.
    */
   data: Prisma.EvaluationCreateManyInput | Prisma.EvaluationCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

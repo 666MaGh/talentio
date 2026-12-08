@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { HERO_IMAGE_MAX_BYTES } from "@/lib/hero-image";
 import {
   HeroImageError,
@@ -25,7 +26,7 @@ async function activeTenantAdmin() {
  * Replaces the job board image. The upload is converted to WebP variants and
  * the previous variants are removed once the new ones are saved.
  */
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const access = await activeTenantAdmin();
   if (!("tenantId" in access)) return access.response;
 
@@ -61,10 +62,10 @@ export async function POST(req: NextRequest) {
   await removeHeroImage(previous.heroImageUrl);
 
   return NextResponse.json({ heroImageUrl });
-}
+});
 
 /** DELETE /api/tenant/hero-image: removes the job board image and its files. */
-export async function DELETE() {
+export const DELETE = withDbContextScope(async function DELETE() {
   const access = await activeTenantAdmin();
   if (!("tenantId" in access)) return access.response;
 
@@ -79,4 +80,4 @@ export async function DELETE() {
   await removeHeroImage(previous.heroImageUrl);
 
   return NextResponse.json({ heroImageUrl: null });
-}
+});

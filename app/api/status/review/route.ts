@@ -1,3 +1,4 @@
+import { runWithDbContext, updateDbContext, withDbContextScope } from "@/lib/db-context";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { createStatusToken, verifyStatusToken } from "@/lib/public-tokens";
@@ -12,7 +13,7 @@ import { NextRequest, NextResponse } from "next/server";
  * Recruiters and any stored evaluation is deleted. The request is authorised by
  * the Applicant's own status token, not by a session.
  */
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const ip = getRequestIp(req.headers);
   const limit = consumeRateLimit(
     "review-without-ai",
@@ -41,10 +42,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid status token." }, { status: 400 });
   }
 
-  const application = await prisma.application.findUnique({
-    where: { id: applicationId },
-    select: { id: true, reviewRequestedWithoutAi: true },
-  });
+  // Token-authorised, no session: the anchor lookup is bypassed narrowly and
+  // the writes below run under the application's own tenant.
+  const application = await runWithDbContext({ bypass: true }, () =>
+    prisma.application.findUnique({
+      where: { id: applicationId },
+      select: { id: true, tenantId: true, reviewRequestedWithoutAi: true },
+    }),
+  );
   if (!application) {
     return NextResponse.json({ error: "Application not found." }, { status: 404 });
   }
@@ -56,6 +61,8 @@ export async function POST(req: NextRequest) {
       statusPath: `/status/${createStatusToken(application.id)}`,
     });
   }
+
+  updateDbContext({ tenantId: application.tenantId });
 
   await prisma.$transaction([
     prisma.application.update({
@@ -79,4 +86,4 @@ export async function POST(req: NextRequest) {
     ok: true,
     statusPath: `/status/${createStatusToken(application.id)}`,
   });
-}
+});

@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant } from "@/lib/tenant";
@@ -8,7 +9,7 @@ import { NextResponse } from "next/server";
  * highest AI score first. The AI score orders the list; it does not decide
  * anything.
  */
-export async function GET() {
+export const GET = withDbContextScope(async function GET() {
   const session = await auth();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -36,6 +37,7 @@ export async function GET() {
       ...(!isAdmin && currentUserId ? { job: { is: { createdById: currentUserId } } } : {}),
     },
     orderBy: [{ evaluation: { score: "desc" } }, { appliedAt: "asc" }],
+    take: 1000,
     select: {
       id: true,
       name: true,
@@ -62,4 +64,4 @@ export async function GET() {
   });
 
   return NextResponse.json(applications);
-}
+});

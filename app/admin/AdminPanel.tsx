@@ -1,6 +1,7 @@
 "use client";
 
 import AddUserForm from "@/app/admin/components/AddUserForm";
+import AutoSaveTextarea from "@/app/admin/components/AutoSaveTextarea";
 import BrandingSection from "@/app/admin/components/BrandingSection";
 import EmailTemplatesSection from "@/app/admin/components/EmailTemplatesSection";
 import SettingsSection from "@/app/admin/components/SettingsSection";
@@ -9,7 +10,6 @@ import UsersSection from "@/app/admin/components/UsersSection";
 import type { TemplateEntry, User } from "@/app/admin/types";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import Link from "next/link";
 import PageHeader from "@/components/layout/page-header";
@@ -80,42 +80,23 @@ export default function AdminPanel({ currentUserId, tenant, isSuperAdmin, aiUsag
 
           <Card>
             <CardContent className="p-4 flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="company-description">About the company</Label>
-                <textarea
-                  id="company-description"
-                  className="w-full min-h-[80px] rounded-md border bg-background px-3 py-2 text-sm resize-y"
-                  placeholder="Tell applicants about your company — mission, culture, size, industry..."
-                  defaultValue={tenant.companyDescription}
-                  onChange={async (e) => {
-                    const res = await fetch("/api/tenant", {
-                      method: "PATCH",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ companyDescription: e.target.value }),
-                    });
-                    if (!res.ok) flash("Failed to save company description.", "err");
-                    else flash("Company description saved.", "ok");
-                  }}
-                />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="tone-description">Ad voice / tone <span className="font-normal text-muted-foreground">(used by AI to write ads)</span></Label>
-                <textarea
-                  id="tone-description"
-                  className="w-full min-h-[60px] rounded-md border bg-background px-3 py-2 text-sm resize-y"
-                  placeholder="e.g. Professional but approachable, highlights teamwork and innovation. Avoid jargon."
-                  defaultValue={tenant.toneDescription}
-                  onChange={async (e) => {
-                    const res = await fetch("/api/tenant", {
-                      method: "PATCH",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ toneDescription: e.target.value }),
-                    });
-                    if (!res.ok) flash("Failed to save tone description.", "err");
-                    else flash("Tone description saved.", "ok");
-                  }}
-                />
-              </div>
+              <AutoSaveTextarea
+                id="company-description"
+                field="companyDescription"
+                label="About the company"
+                placeholder="Tell applicants about your company — mission, culture, size, industry..."
+                initial={tenant.companyDescription}
+                minHeight="min-h-[80px]"
+              />
+              <AutoSaveTextarea
+                id="tone-description"
+                field="toneDescription"
+                label="Ad voice / tone"
+                note="used by AI to write ads"
+                placeholder="e.g. Professional but approachable, highlights teamwork and innovation. Avoid jargon."
+                initial={tenant.toneDescription}
+                minHeight="min-h-[60px]"
+              />
             </CardContent>
           </Card>
         </section>

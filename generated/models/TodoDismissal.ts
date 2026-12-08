@@ -364,6 +364,7 @@ export type TodoDismissalCreateOrConnectWithoutApplicationInput = {
 
 export type TodoDismissalCreateManyApplicationInputEnvelope = {
   data: Prisma.TodoDismissalCreateManyApplicationInput | Prisma.TodoDismissalCreateManyApplicationInput[]
+  skipDuplicates?: boolean
 }
 
 export type TodoDismissalUpsertWithWhereUniqueWithoutApplicationInput = {
@@ -1135,6 +1136,7 @@ export type TodoDismissalCreateManyArgs<ExtArgs extends runtime.Types.Extensions
    * The data used to create many TodoDismissals.
    */
   data: Prisma.TodoDismissalCreateManyInput | Prisma.TodoDismissalCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1153,6 +1155,7 @@ export type TodoDismissalCreateManyAndReturnArgs<ExtArgs extends runtime.Types.E
    * The data used to create many TodoDismissals.
    */
   data: Prisma.TodoDismissalCreateManyInput | Prisma.TodoDismissalCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

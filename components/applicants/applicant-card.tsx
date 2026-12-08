@@ -50,7 +50,6 @@ export default function ApplicantCard({
   return (
     <article
       className="flex min-w-0 flex-col box overflow-hidden border border-border/50 bg-card"
-      style={{ borderLeft: `4px solid ${colors?.accent ?? "var(--border)"}` }}
       data-score={scored ? data.score : undefined}
     >
       <div className="flex items-start justify-between gap-3 px-5 py-4">

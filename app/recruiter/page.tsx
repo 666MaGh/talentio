@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { notFound } from "next/navigation";
 import { requirePageTenant } from "@/lib/page-guard";
 import { prisma } from "@/lib/prisma";
@@ -6,7 +7,7 @@ import JobListingsSection from "./JobListingsSection";
 
 const PAGE_SIZE = 10;
 
-export default async function RecruiterPage({
+export default withDbContextScope(async function RecruiterPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; status?: string; page?: string; add?: string; edit?: string }>;
@@ -108,5 +109,5 @@ export default async function RecruiterPage({
       </main>
     </div>
   );
-}
+});
 

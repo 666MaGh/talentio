@@ -1,21 +1,17 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { EmailType } from "@/generated/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant } from "@/lib/tenant";
-import type { Session } from "next-auth";
 import { NextResponse } from "next/server";
 
-function adminOnly(session: Session | null) {
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if ((session.user as { role?: string }).role !== "ADMIN")
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  return null;
-}
-
-export async function GET() {
+// The membership role is read per request below, not the role frozen into
+// the JWT at sign-in: a demoted admin loses access without a re-login.
+export const GET = withDbContextScope(async function GET() {
   const session = await auth();
-  const err = adminOnly(session);
-  if (err) return err;
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const active = await getActiveTenant();
   if (!active) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -37,4 +33,4 @@ export async function GET() {
   }
 
   return NextResponse.json(map);
-}
+});

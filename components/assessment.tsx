@@ -147,9 +147,14 @@ export default function AssessmentView({
         </div>
       )}
 
-      <p className="text-base leading-relaxed text-muted-foreground">
-        {assessment.reasoning}
-      </p>
+      <div className="flex flex-col gap-1">
+        <span className="text-xs text-muted-foreground/70">
+          AI-generated summary — not verified
+        </span>
+        <p className="text-base leading-relaxed text-muted-foreground">
+          {assessment.reasoning}
+        </p>
+      </div>
 
       {findings.length > 0 ? (
         <>

@@ -1,19 +1,15 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { EmailType } from "@/generated/client";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizeEmailHtml } from "@/lib/sanitize-html";
 import { unknownTemplateVariables } from "@/lib/template-variables";
 import { getActiveTenant } from "@/lib/tenant";
-import type { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-function adminOnly(session: Session | null) {
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if ((session.user as { role?: string }).role !== "ADMIN")
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  return null;
-}
+// The membership role is read per request below, not the role frozen into
+// the JWT at sign-in: a demoted admin loses access without a re-login.
 
 const updateSchema = z.object({
   subject: z.string().min(1, "Subject is required").max(200),
@@ -22,13 +18,14 @@ const updateSchema = z.object({
 
 const VALID_TYPES = new Set(Object.values(EmailType));
 
-export async function PUT(
+export const PUT = withDbContextScope(async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ type: string }> },
 ) {
   const session = await auth();
-  const err = adminOnly(session);
-  if (err) return err;
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const active = await getActiveTenant();
   if (!active) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -83,4 +80,4 @@ export async function PUT(
     subject: template.subject,
     body: template.body,
   });
-}
+});

@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import PageHeader from "@/components/layout/page-header";
 import { COMPANY_NAME } from "@/lib/brand";
 import { rejectionTemplate } from "@/lib/message-layout";
@@ -7,7 +8,7 @@ import { loadTodos } from "@/lib/todos";
 import ReplyNotifyToggle from "./ReplyNotifyToggle";
 import TodoList from "./TodoList";
 
-export default async function TodoPage() {
+export default withDbContextScope(async function TodoPage() {
   const { session, active } = await requirePageTenant();
   const isAdmin = active.membership.role === "ADMIN";
   const todos = await loadTodos({
@@ -39,4 +40,4 @@ export default async function TodoPage() {
       </main>
     </div>
   );
-}
+});

@@ -1,4 +1,5 @@
 import JobBoard from "@/components/job-board";
+import { setDbContext } from "@/lib/db-context";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 
@@ -24,6 +25,7 @@ export default async function TenantJobBoardPage({
   });
 
   if (!tenant) notFound();
+  setDbContext({ tenantId: tenant.id });
 
   return <JobBoard tenant={tenant} search={(q ?? "").trim()} />;
 }

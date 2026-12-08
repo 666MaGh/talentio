@@ -6,11 +6,13 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "frame-ancestors 'none'",
   "object-src 'none'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  // 'unsafe-inline' stays because the theme script in app/layout.tsx is
+  // inline; replacing it means a nonce issued from middleware.
+  "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https: http: ws: wss:",
+  "connect-src 'self'",
   "frame-src 'none'",
 ].join("; ");
 
@@ -22,12 +24,12 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
-  { key: "allowedDevOrigins", value: "http://localhost:3000" },
 ];
 
 const nextConfig: NextConfig = {
   output: "standalone",
-  serverExternalPackages: ["pino", "pino-pretty", "better-sqlite3", "mammoth", "sharp"],
+  allowedDevOrigins: ["localhost:3000", "localhost:3001"],
+  serverExternalPackages: ["pino", "pino-pretty", "pg", "@prisma/adapter-pg", "mammoth", "sharp"],
   async headers() {
     return [
       {

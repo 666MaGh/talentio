@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { runWithDbContext } from "@/lib/db-context";
 import { DEFAULT_EMAIL_TEMPLATES } from "@/lib/email-templates";
 import { consumeRateLimit, getRequestIp } from "@/lib/rate-limit";
 import { signupSchema } from "@/lib/schemas";
@@ -80,8 +81,12 @@ export async function POST(req: NextRequest) {
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 10);
 
-  const tenant = await prisma.tenant
-    .create({
+  // A new account bootstraps its own organisation: there is no tenant context
+  // yet by definition, so this one create runs bypassed. It creates only rows
+  // that belong together and reads nothing that exists.
+  const tenant = await runWithDbContext({ bypass: true }, () =>
+    prisma.tenant
+      .create({
       data: {
         name: orgName,
         slug,
@@ -103,12 +108,13 @@ export async function POST(req: NextRequest) {
       },
       select: { id: true, name: true, slug: true },
     })
-    // Only a unique-constraint violation means "someone got here first".
-    // Anything else is a real failure and must not be reported as a conflict.
-    .catch((e: unknown) => {
-      if ((e as { code?: string })?.code === "P2002") return null;
-      throw e;
-    });
+      // Only a unique-constraint violation means "someone got here first".
+      // Anything else is a real failure and must not be reported as a conflict.
+      .catch((e: unknown) => {
+        if ((e as { code?: string })?.code === "P2002") return null;
+        throw e;
+      }),
+  );
 
   if (!tenant) {
     return NextResponse.json(

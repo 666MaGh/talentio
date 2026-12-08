@@ -5,6 +5,31 @@
 name: talentio
 
 services:
+  db:
+    image: postgres:17-alpine
+    container_name: talentio-db
+    environment:
+      POSTGRES_USER: talentio
+      POSTGRES_PASSWORD: talentio
+      POSTGRES_DB: talentio
+    volumes:
+      - ./data/pg:/var/lib/postgresql/data
+    restart: unless-stopped
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U talentio -d talentio"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # No published ports: the database is only reachable inside this network.
+    # The credentials are compose-internal for that reason; anyone who can
+    # reach Postgres at all is already on the host or in the stack.
+
   app:
     container_name: talentio-app
     build: ./src
@@ -14,12 +39,23 @@ services:
       - "127.0.0.1:8096:3000"
     env_file: .env
     environment:
-      DATABASE_URL: "file:/data/app.db"
+      # App role: row-level security applies (schema/rls.sql).
+      DATABASE_URL: "postgres://talentio_app:talentio_app@db:5432/talentio"
+      # Owner role: migrations, policies and one-off scripts only.
+      DATABASE_ADMIN_URL: "postgres://talentio:talentio@db:5432/talentio"
       AUTH_TRUST_HOST: "true"
+      # Caddy on the host is the only proxy: the rightmost X-Forwarded-For
+      # entry it appends is the real client IP, which is what rate limiting
+      # keys on. Change this if the chain in front of the app changes.
+      TRUST_PROXY_HEADERS: "true"
     volumes:
-      # Bind mounts, not named volumes, so the whole state is plain files.
-      - ./data:/data                  # SQLite database + backups/
+      # Kept for the SQLite file during the one-time import and for backups/.
+      # The database itself now lives in ./data/pg.
+      - ./data:/data
       - ./uploads:/app/private/uploads # applicant CVs and cover letters
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
     mem_limit: 1g
     healthcheck:

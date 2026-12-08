@@ -1,9 +1,14 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
+import { createInviteToken } from "@/lib/invite-token";
+import { sendMembershipInvite } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant } from "@/lib/tenant";
 import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+
+const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
 
 /**
  * Users are global (one login per email) but membership is per tenant. The list
@@ -21,7 +26,7 @@ async function requireTenantAdmin() {
   return { session, active };
 }
 
-export async function GET() {
+export const GET = withDbContextScope(async function GET() {
   const { error } = await requireTenantAdmin();
   if (error) return error;
 
@@ -46,7 +51,7 @@ export async function GET() {
       createdAt: m.createdAt,
     })),
   );
-}
+});
 
 const createSchema = z.object({
   email: z.string().email(),
@@ -54,7 +59,7 @@ const createSchema = z.object({
   role: z.enum(["RECRUITER", "ADMIN"]).default("RECRUITER"),
 });
 
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   const { error } = await requireTenantAdmin();
   if (error) return error;
 
@@ -81,13 +86,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "This person is already in your organisation" }, { status: 409 });
     }
 
-    const membership = await prisma.membership.create({
-      data: { tenantId, userId: existing.id, role },
-      select: { role: true },
+    // The email is already a login, so their password stays theirs: invite
+    // instead of adding, and let them accept with their own credentials.
+    // The link is also returned so a deployment without a mail provider can
+    // hand it over some other way; it is accepted only while signed in as
+    // that account.
+    const inviteUrl = `${APP_URL}/invite?token=${createInviteToken({
+      userId: existing.id,
+      tenantId,
+      role,
+    })}`;
+    await sendMembershipInvite({
+      to: existing.email,
+      orgName: active.tenant.name,
+      role,
+      url: inviteUrl,
     });
     return NextResponse.json(
-      { id: existing.id, email: existing.email, role: membership.role, createdAt: new Date() },
-      { status: 201 },
+      { invited: true, email: existing.email, role, inviteUrl },
+      { status: 202 },
     );
   }
 
@@ -102,4 +119,4 @@ export async function POST(req: NextRequest) {
     select: { id: true, email: true, role: true, createdAt: true },
   });
   return NextResponse.json(user, { status: 201 });
-}
+});

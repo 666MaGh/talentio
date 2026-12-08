@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { runWithDbContext, updateDbContext, withDbContextScope } from "@/lib/db-context";
 import { PRIVACY_POLICY_VERSION } from "@/lib/brand";
 import { isDemoTenantId } from "@/lib/demo";
 import { inngest } from "@/lib/inngest";
@@ -16,7 +17,7 @@ import {
 import { getActiveTenant } from "@/lib/tenant";
 import mammoth from "mammoth";
 import { randomUUID } from "crypto";
-import { mkdir, writeFile } from "fs/promises";
+import { mkdir, rm, writeFile } from "fs/promises";
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 import { extractText } from "unpdf";
@@ -129,7 +130,7 @@ async function triggerApplicationEvaluation(applicationId: string) {
   }
 }
 
-export async function POST(req: NextRequest) {
+export const POST = withDbContextScope(async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const name = formData.get("name");
@@ -165,10 +166,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const job = await prisma.job.findUnique({
-      where: publicJobWhere({ id: jobId }),
-      select: { id: true, tenantId: true },
-    });
+    // The public form has no tenant context; this anchor lookup is the one
+    // narrow bypassed read, and everything after it runs under the job's tenant.
+    const job = await runWithDbContext({ bypass: true }, () =>
+      prisma.job.findUnique({
+        where: publicJobWhere({ id: jobId }),
+        select: { id: true, tenantId: true },
+      }),
+    );
     if (!job) {
       return NextResponse.json(
         { error: "This job listing is no longer accepting applications." },
@@ -185,6 +190,8 @@ export async function POST(req: NextRequest) {
         { status: 403 },
       );
     }
+
+    updateDbContext({ tenantId: job.tenantId });
 
     const requestIp = getRequestIp(req.headers);
     const ipLimit = consumeRateLimit(
@@ -329,41 +336,52 @@ export async function POST(req: NextRequest) {
 
     // Save the CV to the private directory (not publicly served).
     const resumeName = `${randomUUID()}.${resume.kind}`;
-    await writeFile(
-      path.join(UPLOADS_DIR, resumeName),
-      resume.bytes,
-    );
-    const resumeText = await extractDocumentText(resume.kind, resume.bytes);
+    let coverLetterName: string | null = null;
 
-    let coverLetterPath: string | null = null;
-    let coverLetterBody = validation.data.coverLetterText ?? "";
-    if (coverLetter) {
-      const coverLetterName = `${randomUUID()}.${coverLetter.kind}`;
-      await writeFile(path.join(UPLOADS_DIR, coverLetterName), coverLetter.bytes);
-      coverLetterPath = `/api/uploads/${coverLetterName}`;
-      const extracted = await extractDocumentText(
-        coverLetter.kind,
-        coverLetter.bytes,
-      );
-      if (extracted) coverLetterBody = extracted;
+    let application;
+    try {
+      await writeFile(path.join(UPLOADS_DIR, resumeName), resume.bytes);
+      const resumeText = await extractDocumentText(resume.kind, resume.bytes);
+
+      let coverLetterPath: string | null = null;
+      let coverLetterBody = validation.data.coverLetterText ?? "";
+      if (coverLetter) {
+        coverLetterName = `${randomUUID()}.${coverLetter.kind}`;
+        await writeFile(path.join(UPLOADS_DIR, coverLetterName), coverLetter.bytes);
+        coverLetterPath = `/api/uploads/${coverLetterName}`;
+        const extracted = await extractDocumentText(
+          coverLetter.kind,
+          coverLetter.bytes,
+        );
+        if (extracted) coverLetterBody = extracted;
+      }
+
+      application = await prisma.application.create({
+        data: {
+          tenantId: job.tenantId,
+          name: validation.data.name,
+          email: validation.data.email,
+          phone: validation.data.phone || null,
+          resumePath: `/api/uploads/${resumeName}`,
+          resumeText,
+          coverLetterPath,
+          coverLetterText: coverLetterBody,
+          consentGiven: true,
+          consentAt: new Date(),
+          privacyPolicyVersion: PRIVACY_POLICY_VERSION,
+          jobId: job.id,
+        },
+      });
+    } catch (error) {
+      // Nothing referenced the files yet: without this cleanup every failed
+      // submission leaves them on disk, and the submitter is anonymous so
+      // nothing else would ever remove them.
+      await rm(path.join(UPLOADS_DIR, resumeName), { force: true });
+      if (coverLetterName) {
+        await rm(path.join(UPLOADS_DIR, coverLetterName), { force: true });
+      }
+      throw error;
     }
-
-    const application = await prisma.application.create({
-      data: {
-        tenantId: job.tenantId,
-        name: validation.data.name,
-        email: validation.data.email,
-        phone: validation.data.phone || null,
-        resumePath: `/api/uploads/${resumeName}`,
-        resumeText,
-        coverLetterPath,
-        coverLetterText: coverLetterBody,
-        consentGiven: true,
-        consentAt: new Date(),
-        privacyPolicyVersion: PRIVACY_POLICY_VERSION,
-        jobId: job.id,
-      },
-    });
 
     // Persist the Yes/No answers to Conditions.
     if (conditionAnswers.length > 0) {
@@ -480,9 +498,9 @@ export async function POST(req: NextRequest) {
     logger.error({ err }, "API: POST /api/candidates error");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
-}
+});
 
-export async function GET() {
+export const GET = withDbContextScope(async function GET() {
   const session = await auth();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -511,6 +529,7 @@ export async function GET() {
         : {}),
     },
     orderBy: { appliedAt: "desc" },
+    take: 500,
     select: {
       id: true,
       name: true,
@@ -521,4 +540,4 @@ export async function GET() {
     },
   });
   return NextResponse.json(applications);
-}
+});

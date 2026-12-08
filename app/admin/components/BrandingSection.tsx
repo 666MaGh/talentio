@@ -3,7 +3,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import {
   HERO_IMAGE_ACCEPT,
   HERO_IMAGE_MAX_BYTES,
@@ -53,6 +52,13 @@ export default function BrandingSection({ tenant, flash }: Props) {
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const heroRef = useRef<HTMLInputElement>(null);
+
+  /** Nothing here saves itself, so say so while any field differs from the saved tenant. */
+  const dirty =
+    name !== tenant.name ||
+    color !== (tenant.primaryColor ?? "#2563eb") ||
+    logo !== tenant.logoUrl ||
+    headline !== tenant.heroHeadline;
 
   async function pickFile(file: File | undefined) {
     if (!file) return;
@@ -225,9 +231,9 @@ export default function BrandingSection({ tenant, flash }: Props) {
 
       <div className="grid gap-1.5">
         <Label htmlFor="board-headline">Job board headline</Label>
-        <Textarea
+        <textarea
           id="board-headline"
-          rows={2}
+          className="w-full min-h-[80px] rounded-md border bg-background px-3 py-2 text-sm resize-y"
           maxLength={400}
           value={headline}
           placeholder={DEFAULT_HEADLINE}
@@ -286,10 +292,13 @@ export default function BrandingSection({ tenant, flash }: Props) {
         </div>
       </div>
 
-      <div>
+      <div className="flex items-center gap-3">
         <Button onClick={save} disabled={saving || name.trim().length < 2}>
           {saving ? "Saving…" : "Save branding"}
         </Button>
+        <span aria-live="polite" className="text-xs text-muted-foreground">
+          {saving ? "Saving…" : dirty ? "Unsaved changes" : "All changes saved"}
+        </span>
       </div>
     </div>
   );

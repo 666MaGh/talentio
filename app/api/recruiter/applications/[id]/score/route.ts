@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { evaluateApplication, findingsToList } from "@/lib/ai";
 import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
@@ -12,7 +13,7 @@ import { NextRequest, NextResponse } from "next/server";
  * "Not scored" when the CV text could not be read or the provider failed. This
  * is the explicit retry: a Recruiter can score it later without resubmitting.
  */
-export async function POST(
+export const POST = withDbContextScope(async function POST(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -207,4 +208,4 @@ export async function POST(
       { status: 502 },
     );
   }
-}
+});

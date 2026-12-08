@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
+import { updateDbContext } from "@/lib/db-context";
 import { prisma } from "@/lib/prisma";
 import { TENANT_COOKIE, type TenantOption } from "@/lib/tenant-shared";
 
@@ -76,6 +77,12 @@ export async function getActiveTenant(): Promise<ActiveTenant | null> {
   const userId = session?.user?.id;
   if (!userId) return null;
 
+  // Every query this request runs from now on is scoped: first to the user
+  // (the membership lookup needs it), then to the chosen tenant.
+  // The scope opened around the request handler is mutated in place: first to
+  // the user (the membership lookup needs it), then to the chosen tenant.
+  updateDbContext({ userId });
+
   const memberships = await prisma.membership.findMany({
     where: { userId },
     orderBy: { createdAt: "asc" },
@@ -93,6 +100,7 @@ export async function getActiveTenant(): Promise<ActiveTenant | null> {
   const requested = cookieStore.get(TENANT_COOKIE)?.value;
   const chosen =
     memberships.find((m) => m.tenant.id === requested) ?? memberships[0];
+  updateDbContext({ tenantId: chosen.tenant.id });
 
   return { tenant: chosen.tenant, membership: { id: chosen.id, role: chosen.role } };
 }
@@ -143,6 +151,8 @@ export async function setActiveTenant(tenantId: string): Promise<boolean> {
   const session = await auth();
   const userId = session?.user?.id;
   if (!userId) return false;
+
+  updateDbContext({ userId });
 
   const membership = await prisma.membership.findUnique({
     where: { tenantId_userId: { tenantId, userId } },

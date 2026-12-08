@@ -1,5 +1,6 @@
 import { EmailType } from "@/generated/client";
 import { evaluateApplication, findingsToList } from "@/lib/ai";
+import { runWithDbContext } from "@/lib/db-context";
 import { DemoReadOnlyError } from "@/lib/demo-account";
 import { LlmBlockedError } from "@/lib/llm-billing";
 import { sendApplicationEmail } from "@/lib/email";
@@ -31,30 +32,37 @@ export const analyzeApplication = inngest.createFunction(
 
     // Send application confirmation email (best-effort — does not block evaluation)
     await step.run("send-applied-email", async () => {
-      try {
-        await sendApplicationEmail({ applicationId, type: EmailType.APPLIED });
-      } catch (error) {
-        logger.warn({ applicationId, step: "send-applied-email", error }, "Pipeline: applied email failed — continuing evaluation");
-      }
+      // Runs before the application is fetched, so no tenant context exists
+      // yet; the mail is keyed to the one application the signed event names.
+      await runWithDbContext({ bypass: true }, async () => {
+        try {
+          await sendApplicationEmail({ applicationId, type: EmailType.APPLIED });
+        } catch (error) {
+          logger.warn({ applicationId, step: "send-applied-email", error }, "Pipeline: applied email failed — continuing evaluation");
+        }
+      });
     });
 
     // Fetch application + job + readable requirements (conditions are answered
     // by the Applicant, so they are not part of the AI score).
     const application = await step.run("fetch-application", async () => {
       try {
-        return await prisma.application.findUniqueOrThrow({
-          where: { id: applicationId },
-          include: {
-            job: {
-              include: {
-                requirements: {
-                  where: { isCondition: false },
-                  orderBy: { order: "asc" },
+        // The anchor lookup: no tenant is known until the row says which one.
+        return await runWithDbContext({ bypass: true }, () =>
+          prisma.application.findUniqueOrThrow({
+            where: { id: applicationId },
+            include: {
+              job: {
+                include: {
+                  requirements: {
+                    where: { isCondition: false },
+                    orderBy: { order: "asc" },
+                  },
                 },
               },
             },
-          },
-        });
+          }),
+        );
       } catch (error) {
         logger.error({ applicationId, step: "fetch-application", error }, "Pipeline: step failed");
         throw error;
@@ -93,16 +101,20 @@ export const analyzeApplication = inngest.createFunction(
     const evaluated = await step.run("ai-evaluate", async () => {
       try {
         const job = application.job;
-        const { result, promptSnapshot, provenance } = await evaluateApplication({
-          jobTitle: job?.title ?? "General Position",
-          jobDescription: job?.description ?? "",
-          requirements,
-          resumeText: application.resumeText,
-          coverLetterText: application.coverLetterText,
-          candidateName: application.name,
-          tenantId: application.tenantId,
-          applicationId,
-        });
+        const { result, promptSnapshot, provenance } = await runWithDbContext(
+          { tenantId: application.tenantId },
+          () =>
+            evaluateApplication({
+              jobTitle: job?.title ?? "General Position",
+              jobDescription: job?.description ?? "",
+              requirements,
+              resumeText: application.resumeText,
+              coverLetterText: application.coverLetterText,
+              candidateName: application.name,
+              tenantId: application.tenantId,
+              applicationId,
+            }),
+        );
         return { result, promptSnapshot, provenance };
       } catch (error) {
         // Out of AI budget, or the demo organisation: neither is a failure
@@ -126,6 +138,7 @@ export const analyzeApplication = inngest.createFunction(
     // Save the evaluation. The Application keeps its Stage: a score informs a
     // Recruiter's decision, it never moves or rejects an Application.
     await step.run("save-evaluation", async () => {
+      await runWithDbContext({ tenantId: application.tenantId }, async () => {
       try {
         // Re-check: the Applicant may have asked for a no-AI review while the
         // model was running. If so, do not keep a score they asked us not to use.
@@ -173,6 +186,7 @@ export const analyzeApplication = inngest.createFunction(
         logger.error({ applicationId, step: "save-evaluation", error }, "Pipeline: step failed");
         throw error;
       }
+      });
     });
 
     await step.run("log-pipeline-complete", async () => {
@@ -209,9 +223,11 @@ export const purgeExpiredApplications = inngest.createFunction(
       const prefix = `purge-${tenant.id}`;
 
       const setting = await step.run(`${prefix}-read-retention`, async () => {
-        return prisma.setting.findUnique({
-          where: { tenantId_key: { tenantId: tenant.id, key: "RETENTION_DAYS" } },
-        });
+        return runWithDbContext({ tenantId: tenant.id }, () =>
+          prisma.setting.findUnique({
+            where: { tenantId_key: { tenantId: tenant.id, key: "RETENTION_DAYS" } },
+          }),
+        );
       });
 
       const retentionDays = setting ? parseInt(setting.value, 10) : 90;
@@ -227,15 +243,18 @@ export const purgeExpiredApplications = inngest.createFunction(
       cutoff.setDate(cutoff.getDate() - retentionDays);
 
       const expired = await step.run(`${prefix}-fetch-expired`, async () => {
-        return prisma.application.findMany({
-          where: { tenantId: tenant.id, appliedAt: { lt: cutoff } },
-          select: { id: true, resumePath: true, coverLetterPath: true },
-        });
+        return runWithDbContext({ tenantId: tenant.id }, () =>
+          prisma.application.findMany({
+            where: { tenantId: tenant.id, appliedAt: { lt: cutoff } },
+            select: { id: true, resumePath: true, coverLetterPath: true },
+          }),
+        );
       });
 
       // Send GDPR data retention warning to applicants expiring in <= 7 days
       const warned = await step.run(`${prefix}-send-warnings`, async () => {
-        if (retentionDays < 7) return 0;
+        return runWithDbContext({ tenantId: tenant.id }, async () => {
+          if (retentionDays < 7) return 0;
 
         const warnCutoff = new Date();
         warnCutoff.setDate(warnCutoff.getDate() - (retentionDays - 7));
@@ -263,7 +282,8 @@ export const purgeExpiredApplications = inngest.createFunction(
         }
 
         logger.info({ tenantId: tenant.id, warned: count, total: aboutToExpire.length }, "Purge: sent retention warnings");
-        return count;
+          return count;
+        });
       });
 
       // Delete uploaded CVs and cover letters from disk
@@ -285,9 +305,11 @@ export const purgeExpiredApplications = inngest.createFunction(
 
       // Delete application records (Evaluation cascades automatically)
       const { count } = await step.run(`${prefix}-delete-records`, async () => {
-        return prisma.application.deleteMany({
-          where: { tenantId: tenant.id, id: { in: expired.map((a) => a.id) } },
-        });
+        return runWithDbContext({ tenantId: tenant.id }, () =>
+          prisma.application.deleteMany({
+            where: { tenantId: tenant.id, id: { in: expired.map((a) => a.id) } },
+          }),
+        );
       });
 
       deletedTotal += count;

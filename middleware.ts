@@ -19,11 +19,25 @@ import { NextResponse, type NextRequest } from "next/server";
  * The refusal is JSON so the interface can say why instead of looking broken.
  */
 export async function middleware(req: NextRequest) {
-  const token = await getToken({
-    req,
-    secret: process.env.AUTH_SECRET,
-    secureCookie: req.nextUrl.protocol === "https:",
-  });
+  // TLS ends at Caddy, so this request arrives over http while the browser
+  // used https. Auth.js names secure cookies with a __Secure- prefix and
+  // getToken looks for exactly one variant: guessing from the internal
+  // protocol can miss the token, and a missed token here silently disables
+  // the demo write block below. Try the variant the forwarded protocol
+  // suggests, then the other one.
+  const proto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  const isHttps = (proto ?? req.nextUrl.protocol.replace(/:$/, "")) === "https";
+  const token =
+    (await getToken({
+      req,
+      secret: process.env.AUTH_SECRET,
+      secureCookie: isHttps,
+    })) ??
+    (await getToken({
+      req,
+      secret: process.env.AUTH_SECRET,
+      secureCookie: !isHttps,
+    }));
 
   const refused = demoRefusesWrite({
     demo: token?.demo === true,

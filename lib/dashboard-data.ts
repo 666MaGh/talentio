@@ -5,7 +5,10 @@ import { prisma } from "@/lib/prisma";
  * Everything the dashboard shows for one organisation. The demo organisation
  * goes through this too, so the demo cannot show numbers the product does not.
  */
-export async function loadDashboardData(tenantId: string) {
+export async function loadDashboardData(
+  tenantId: string,
+  options?: { ownerId?: string },
+) {
   const now = new Date();
 
 
@@ -15,7 +18,14 @@ export async function loadDashboardData(tenantId: string) {
     prisma.evaluation.count({ where: { tenantId } }),
     prisma.evaluation.aggregate({ where: { tenantId }, _avg: { score: true } }),
     prisma.application.findMany({
-      where: { tenantId },
+      where: {
+        tenantId,
+        // A recruiter who does not own every job sees only their own
+        // applicants' names; the counts above stay organisation-wide numbers.
+        ...(options?.ownerId
+          ? { job: { is: { createdById: options.ownerId } } }
+          : {}),
+      },
       orderBy: { appliedAt: "desc" },
       take: 8,
       select: {

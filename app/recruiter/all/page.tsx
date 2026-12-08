@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { Button } from "@/components/ui/button";
 import PageHeader from "@/components/layout/page-header";
 import { requirePageTenant } from "@/lib/page-guard";
@@ -5,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import ApplicationsTable from "./ApplicationsTable";
 
-export default async function AllApplicationsPage({
+export default withDbContextScope(async function AllApplicationsPage({
   searchParams,
 }: {
   searchParams: Promise<{ job?: string }>;
@@ -86,4 +87,4 @@ export default async function AllApplicationsPage({
       </main>
     </div>
   );
-}
+});

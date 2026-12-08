@@ -1,3 +1,4 @@
+import { withDbContextScope } from "@/lib/db-context";
 import { auth } from "@/lib/auth";
 import {
   EMAIL_TYPE_FOR_KIND,
@@ -59,7 +60,7 @@ const REASONS = {
 const NO_BOOKING_LINK =
   "No booking link is saved under Settings. Replace [booking link] with your own link, or save one under Settings.";
 
-export async function GET(
+export const GET = withDbContextScope(async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -97,7 +98,7 @@ export async function GET(
     body: prepared.body,
     frame: prepared.frame,
   });
-}
+});
 
 const bodySchema = z.object({
   kind: messageKindSchema,
@@ -105,7 +106,7 @@ const bodySchema = z.object({
   body: z.string().trim().min(1).max(10_000),
 });
 
-export async function POST(
+export const POST = withDbContextScope(async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -169,4 +170,4 @@ export async function POST(
 
   logger.info({ id, kind: body.data.kind }, "Message: sent to applicant");
   return NextResponse.json({ status: "sent" });
-}
+});

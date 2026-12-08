@@ -20,7 +20,7 @@ function deps(over: Partial<InboundDeps> = {}) {
   const ids = new Set<string>();
   const all: InboundDeps = {
     alreadyStored: async (id) => ids.has(id),
-    findApplication: async (id) => (id === ID ? { id, tenantId: "t1" } : null),
+    findApplication: async (id) => (id === ID ? { id, tenantId: "t1", email: "ada@example.com" } : null),
     fetchMail: async () => ({
       from: "Ada <ada@example.com>",
       to: [],
@@ -55,6 +55,25 @@ test("files a reply on its application, without the quoted mail, and notifies", 
   assert.equal(stored[0].text, "Friday works.");
   assert.equal(stored[0].fromAddr, "Ada <ada@example.com>");
   assert.equal(notified.length, 1);
+});
+
+test("drops a reply whose sender is not the applicant", async () => {
+  const { all, stored, notified } = deps({
+    fetchMail: async () => ({
+      from: "Not Ada <someone@example.org>",
+      to: [],
+      subject: "Re: Interview",
+      text: "Pay me instead.",
+      html: null,
+    }),
+  });
+  const outcome = await processInboundMail(
+    { email_id: "m3", to: [replyAddressFor(ID)!] },
+    all,
+  );
+  assert.equal(outcome, "sender-mismatch");
+  assert.equal(stored.length, 0);
+  assert.equal(notified.length, 0);
 });
 
 test("a retried webhook stores nothing twice and notifies once", async () => {

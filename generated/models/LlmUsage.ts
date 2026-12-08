@@ -618,6 +618,7 @@ export type LlmUsageCreateOrConnectWithoutTenantInput = {
 
 export type LlmUsageCreateManyTenantInputEnvelope = {
   data: Prisma.LlmUsageCreateManyTenantInput | Prisma.LlmUsageCreateManyTenantInput[]
+  skipDuplicates?: boolean
 }
 
 export type LlmUsageUpsertWithWhereUniqueWithoutTenantInput = {
@@ -1463,6 +1464,7 @@ export type LlmUsageCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * The data used to create many LlmUsages.
    */
   data: Prisma.LlmUsageCreateManyInput | Prisma.LlmUsageCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1481,6 +1483,7 @@ export type LlmUsageCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * The data used to create many LlmUsages.
    */
   data: Prisma.LlmUsageCreateManyInput | Prisma.LlmUsageCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

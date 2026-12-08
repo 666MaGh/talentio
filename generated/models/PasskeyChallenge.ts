@@ -994,6 +994,7 @@ export type PasskeyChallengeCreateManyArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many PasskeyChallenges.
    */
   data: Prisma.PasskeyChallengeCreateManyInput | Prisma.PasskeyChallengeCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1012,6 +1013,7 @@ export type PasskeyChallengeCreateManyAndReturnArgs<ExtArgs extends runtime.Type
    * The data used to create many PasskeyChallenges.
    */
   data: Prisma.PasskeyChallengeCreateManyInput | Prisma.PasskeyChallengeCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
