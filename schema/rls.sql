@@ -2,7 +2,7 @@
 --
 -- Applied as the database owner (dev: docker exec in the postgres container):
 --   docker compose -f docker-compose.dev.yml exec -T db \
---     psql -U talentio -d talentio < deploy/rls.sql
+--     psql -U talentio -d talentio < schema/rls.sql
 --
 -- The app connects as talentio_app and only sees rows for the tenant and
 -- user named per request in the session GUCs app.tenant_id / app.user_id,

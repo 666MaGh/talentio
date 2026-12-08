@@ -3,13 +3,13 @@ import { AsyncLocalStorage } from "node:async_hooks";
 /**
  * The row-level-security context a query runs under. Set once per request
  * (or per background job) and applied to every database connection by
- * lib/pg-pool.ts; the Postgres policies in deploy/rls.sql read it.
+ * lib/pg-pool.ts; the Postgres policies in schema/rls.sql read it.
  */
 export type DbContext = {
   userId?: string;
   tenantId?: string;
   /** Narrow server-side lookups that run before a tenant is known. Never
-   * derived from user input — see deploy/rls.sql. */
+   * derived from user input — see schema/rls.sql. */
   bypass?: boolean;
 };
 

@@ -9,7 +9,7 @@ import type { PoolClient, QueryResult } from "pg";
  * query() checks one out through connect(), and the Prisma pg adapter pins
  * transaction clients the same way — so wrapping connect() covers all SQL.
  * Before a statement runs, the context is written to session-scoped GUCs on
- * the physical connection; the policies in deploy/rls.sql read them. A
+ * the physical connection; the policies in schema/rls.sql read them. A
  * connection reused for a different context gets its GUCs rewritten, so one
  * tenant can never inherit another's.
  */

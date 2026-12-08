@@ -89,7 +89,7 @@ No production change yet. Check enums and `@db.*` attributes surface
 (Prisma/SQLite has no column types to carry over — lengths and defaults are
 re-declared where Postgres needs them).
 
-**WP2 — RLS foundation.** `deploy/rls.sql` declaring the roles, the policy
+**WP2 — RLS foundation.** `schema/rls.sql` declaring the roles, the policy
 for every table, and `FORCE ROW LEVEL SECURITY`. The GUC-setting client
 extension in `lib/prisma.ts`. A test that runs two tenants' queries through
 the extension and asserts zero cross-read. Startup guard: the app refuses to
@@ -98,7 +98,7 @@ tenant set (spot-check at boot, like the Inngest signing-key guard).
 
 **WP3 — Isolation inventory as CI.** A test that parses `schema/schema.prisma`
 and asserts every model with a `tenantId`/`userId` field appears in
-`deploy/rls.sql` with the matching policy class. Fails the build when a new
+`schema/rls.sql` with the matching policy class. Fails the build when a new
 table is added without a policy, so the RLS wall cannot silently grow holes.
 
 **WP4 — Data migration.** One-off `scripts/migrate-sqlite-to-pg.ts`: reads

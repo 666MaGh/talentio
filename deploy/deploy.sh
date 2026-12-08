@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Ships the current source to the server, rebuilds the image and restarts.
+# Ships the current source to the server, builds the image and swaps the app
+# over in a safe order: build first, stop the app, start the database, run
+# migrations and policies, import the SQLite data once, then start the app.
 # Usage: deploy/deploy.sh [user@host]      (default below)
 set -euo pipefail
 HOST="${1:-ops@103.177.248.216}"
@@ -15,17 +17,48 @@ rsync -az --delete \
   ./ "$HOST:$DIR/src/"
 rsync -az deploy/compose.yaml deploy/backup.sh "$HOST:$DIR/"
 
-# The image that was running stays as talentio:previous for a rollback, and only
-# talentio's own older one is removed: the server is shared, so never prune Docker.
+# The image that was running stays as talentio:previous for a rollback, and
+# only talentio's own older one is removed: the server is shared, so never
+# prune Docker. The build runs before anything is stopped (builds can be slow
+# under load; the running app is untouched meanwhile).
 ssh "$HOST" "cd $DIR && bash -s" <<'REMOTE'
 set -euo pipefail
+
+docker build -t talentio:next ./src
 older=$(docker image inspect -f '{{.Id}}' talentio:previous 2>/dev/null || true)
 if docker image inspect talentio:current >/dev/null 2>&1; then
   docker tag talentio:current talentio:previous
 fi
-docker compose up -d --build </dev/null
+docker tag talentio:next talentio:current
+docker rmi talentio:next || true
 if [ -n "$older" ] && [ "$older" != "$(docker image inspect -f '{{.Id}}' talentio:previous)" ]; then
   docker rmi "$older" || true
 fi
+
+docker compose stop app || true
+docker compose up -d db
+for i in $(seq 1 30); do
+  if docker exec talentio-db pg_isready -U talentio -d talentio >/dev/null 2>&1; then break; fi
+  if [ "$i" = 30 ]; then echo "database did not become healthy"; exit 1; fi
+  sleep 2
+done
+
+docker compose run --rm --no-deps --entrypoint sh app -c "npx prisma migrate deploy"
+docker compose run --rm --no-deps --entrypoint sh app -c "./node_modules/.bin/tsx scripts/apply-rls.ts"
+
+# One-time import of the SQLite data. Marker file keeps it idempotent.
+if [ ! -f data/.pg-import-done ]; then
+  echo "→ importing SQLite data into Postgres…"
+  docker compose run --rm --no-deps -e SQLITE_PATH=/data/app.db --entrypoint sh app -c '
+    if node -e "require(\"node:sqlite\")" >/dev/null 2>&1; then
+      ./node_modules/.bin/tsx scripts/migrate-sqlite-to-pg.ts
+    else
+      NODE_OPTIONS=--experimental-sqlite ./node_modules/.bin/tsx scripts/migrate-sqlite-to-pg.ts
+    fi
+  '
+  touch data/.pg-import-done
+fi
+
+docker compose up -d app
 REMOTE
 echo "deployed. check: curl -sI https://talentio.cloud/login | head -1"

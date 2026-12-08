@@ -6,7 +6,7 @@ import path from "node:path";
 /**
  * The row-level-security wall must cover every table.
  *
- * This test parses schema/schema.prisma and deploy/rls.sql and fails the
+ * This test parses schema/schema.prisma and schema/rls.sql and fails the
  * build when a table exists without a policy of the right class, so a new
  * model cannot silently grow a hole in the isolation wall. It reads files
  * only — it never touches a database.
@@ -14,7 +14,7 @@ import path from "node:path";
 
 const repoRoot = process.cwd();
 const schemaPath = path.join(repoRoot, "schema", "schema.prisma");
-const rlsPath = path.join(repoRoot, "deploy", "rls.sql");
+const rlsPath = path.join(repoRoot, "schema", "rls.sql");
 
 type Table = { name: string; hasTenantId: boolean; hasUserId: boolean };
 
@@ -52,7 +52,7 @@ function parseRls(source: string) {
 
 // These models carry a userId but are read by credential id during login,
 // before any user context exists; their credentials are 128-bit random and
-// the challenges are single-use (see the comment in deploy/rls.sql).
+// the challenges are single-use (see the comment in schema/rls.sql).
 const GLOBAL_USER_ID_EXCEPTIONS = new Set(["Passkey", "PasskeyChallenge"]);
 
 const schemaSource = readFileSync(schemaPath, "utf8");
@@ -111,6 +111,6 @@ test("every schema table has at least one policy — a new table must state its 
   assert.deepEqual(
     unclassified,
     [],
-    "tables without any policy in deploy/rls.sql — decide the isolation class and add a policy",
+    "tables without any policy in schema/rls.sql — decide the isolation class and add a policy",
   );
 });

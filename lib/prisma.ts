@@ -68,7 +68,7 @@ function createPrismaClient() {
 }
 
 /**
- * Boot guard: with the policies from deploy/rls.sql applied, a statement
+ * Boot guard: with the policies from schema/rls.sql applied, a statement
  * without any context sees zero tenant rows. Anything else means the wall is
  * down and the process would leak across tenants, so it refuses to serve.
  */
