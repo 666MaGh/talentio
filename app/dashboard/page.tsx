@@ -5,8 +5,11 @@ import { DashboardClient } from "./DashboardClient";
 
 export default async function DashboardPage() {
   const { session, active } = await requirePageTenant();
-  const data = await loadDashboardData(active.tenant.id);
   const isAdmin = active.membership.role === "ADMIN";
+  const data = await loadDashboardData(
+    active.tenant.id,
+    isAdmin ? undefined : { ownerId: session.user?.id },
+  );
   const todos = await loadTodos({
     tenantId: active.tenant.id,
     ownerId: isAdmin ? undefined : session.user?.id,

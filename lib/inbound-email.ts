@@ -32,7 +32,7 @@ export type StoredReply = {
 export type InboundDeps = {
   /** Whether this mail was stored already, so a retried webhook does nothing. */
   alreadyStored: (emailId: string) => Promise<boolean>;
-  findApplication: (id: string) => Promise<{ id: string; tenantId: string } | null>;
+  findApplication: (id: string) => Promise<{ id: string; tenantId: string; email: string } | null>;
   fetchMail: (emailId: string) => Promise<ReceivedMail | null>;
   /** Returns false when the unique id was already taken by a concurrent delivery. */
   store: (row: StoredReply) => Promise<boolean>;
@@ -44,9 +44,17 @@ export type InboundOutcome =
   | "duplicate"
   | "unknown-address"
   | "unknown-application"
-  | "fetch-failed";
+  | "fetch-failed"
+  | "sender-mismatch";
 
 const MAX_TEXT = 20_000;
+
+/** The bare address of a From header like "Ada <ada@example.com>". */
+function fromAddress(from: string): string {
+  const open = from.lastIndexOf("<");
+  if (open !== -1 && from.endsWith(">")) return from.slice(open + 1, -1);
+  return from;
+}
 
 /**
  * Files an applicant's reply on its application. The address it was sent to
@@ -72,6 +80,14 @@ export async function processInboundMail(
 
   const mail = await deps.fetchMail(event.email_id);
   if (!mail) return "fetch-failed";
+
+  // The HMAC-signed reply address proves the mail went to the right
+  // application, not that the sender is the applicant. A From that does not
+  // match the application's email is filed under someone else's name, so it
+  // is dropped rather than stored.
+  if (fromAddress(mail.from).trim().toLowerCase() !== application.email.trim().toLowerCase()) {
+    return "sender-mismatch";
+  }
 
   const body = mail.text?.trim() ? mail.text : htmlToText(mail.html ?? "");
   const row: StoredReply = {

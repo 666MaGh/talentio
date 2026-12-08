@@ -41,7 +41,7 @@ export function inboundDeps(resend: Resend): InboundDeps {
     findApplication: (id) =>
       prisma.application.findUnique({
         where: { id },
-        select: { id: true, tenantId: true },
+        select: { id: true, tenantId: true, email: true },
       }),
 
     fetchMail: async (emailId) => {

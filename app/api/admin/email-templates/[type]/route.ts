@@ -4,16 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { normalizeEmailHtml } from "@/lib/sanitize-html";
 import { unknownTemplateVariables } from "@/lib/template-variables";
 import { getActiveTenant } from "@/lib/tenant";
-import type { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
-function adminOnly(session: Session | null) {
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  if ((session.user as { role?: string }).role !== "ADMIN")
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  return null;
-}
+// The membership role is read per request below, not the role frozen into
+// the JWT at sign-in: a demoted admin loses access without a re-login.
 
 const updateSchema = z.object({
   subject: z.string().min(1, "Subject is required").max(200),
@@ -27,8 +22,9 @@ export async function PUT(
   { params }: { params: Promise<{ type: string }> },
 ) {
   const session = await auth();
-  const err = adminOnly(session);
-  if (err) return err;
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   const active = await getActiveTenant();
   if (!active) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

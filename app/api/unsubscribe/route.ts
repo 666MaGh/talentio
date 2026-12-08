@@ -24,6 +24,10 @@ export async function GET(req: NextRequest) {
     return new NextResponse("Not found.", { status: 404, headers: { "Content-Type": "text/plain" } });
   }
 
+  // Verified tokens are base64url and cannot carry markup, but the escape
+  // keeps the attribute safe even if the token format ever changes.
+  const safeToken = token.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -38,7 +42,7 @@ export async function GET(req: NextRequest) {
       Confirm that you want to stop receiving application status update emails.
     </p>
     <form method="post" action="/api/unsubscribe">
-      <input type="hidden" name="token" value="${token}">
+      <input type="hidden" name="token" value="${safeToken}">
       <button type="submit" style="background:#111827;color:#fff;border:0;border-radius:6px;padding:12px 20px;font-size:14px;font-weight:600;cursor:pointer;">
         Unsubscribe
       </button>
