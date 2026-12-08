@@ -33,6 +33,19 @@ function createPublicToken(candidateId: string, purpose: PublicTokenPurpose): st
   return `${encodedPayload}.${signature}`;
 }
 
+// A public link is a bearer token for an applicant's status or unsubscribe
+// page. Emails live forever in inboxes, so a link that never expires keeps
+// working after it is forwarded or leaked. The TTL ends that; the next email
+// to the applicant carries a fresh token.
+const TOKEN_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+
+function isTokenFresh(issuedAt: number): boolean {
+  const age = Date.now() - issuedAt;
+  // Tolerate a small negative age so clock skew between app instances does
+  // not reject a freshly minted link.
+  return age <= TOKEN_TTL_MS && age >= -60_000;
+}
+
 function verifyPublicToken(token: string, purpose: PublicTokenPurpose): string | null {
   const [encodedPayload, signature] = token.split(".");
   if (!encodedPayload || !signature) return null;
@@ -50,7 +63,8 @@ function verifyPublicToken(token: string, purpose: PublicTokenPurpose): string |
     if (
       typeof parsed.candidateId !== "string" ||
       typeof parsed.issuedAt !== "number" ||
-      parsed.purpose !== purpose
+      parsed.purpose !== purpose ||
+      !isTokenFresh(parsed.issuedAt)
     ) {
       return null;
     }

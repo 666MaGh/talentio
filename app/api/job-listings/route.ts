@@ -106,7 +106,10 @@ export async function GET(req: NextRequest) {
   ]);
 
   return NextResponse.json({
-    items,
+    items: items.map((item) => ({
+      ...item,
+      description: sanitizeRichText(item.description),
+    })),
     total,
     page,
     totalPages: Math.max(1, Math.ceil(total / limit)),

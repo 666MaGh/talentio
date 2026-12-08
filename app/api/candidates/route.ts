@@ -16,7 +16,7 @@ import {
 import { getActiveTenant } from "@/lib/tenant";
 import mammoth from "mammoth";
 import { randomUUID } from "crypto";
-import { mkdir, writeFile } from "fs/promises";
+import { mkdir, rm, writeFile } from "fs/promises";
 import { NextRequest, NextResponse } from "next/server";
 import path from "path";
 import { extractText } from "unpdf";
@@ -329,41 +329,52 @@ export async function POST(req: NextRequest) {
 
     // Save the CV to the private directory (not publicly served).
     const resumeName = `${randomUUID()}.${resume.kind}`;
-    await writeFile(
-      path.join(UPLOADS_DIR, resumeName),
-      resume.bytes,
-    );
-    const resumeText = await extractDocumentText(resume.kind, resume.bytes);
+    let coverLetterName: string | null = null;
 
-    let coverLetterPath: string | null = null;
-    let coverLetterBody = validation.data.coverLetterText ?? "";
-    if (coverLetter) {
-      const coverLetterName = `${randomUUID()}.${coverLetter.kind}`;
-      await writeFile(path.join(UPLOADS_DIR, coverLetterName), coverLetter.bytes);
-      coverLetterPath = `/api/uploads/${coverLetterName}`;
-      const extracted = await extractDocumentText(
-        coverLetter.kind,
-        coverLetter.bytes,
-      );
-      if (extracted) coverLetterBody = extracted;
+    let application;
+    try {
+      await writeFile(path.join(UPLOADS_DIR, resumeName), resume.bytes);
+      const resumeText = await extractDocumentText(resume.kind, resume.bytes);
+
+      let coverLetterPath: string | null = null;
+      let coverLetterBody = validation.data.coverLetterText ?? "";
+      if (coverLetter) {
+        coverLetterName = `${randomUUID()}.${coverLetter.kind}`;
+        await writeFile(path.join(UPLOADS_DIR, coverLetterName), coverLetter.bytes);
+        coverLetterPath = `/api/uploads/${coverLetterName}`;
+        const extracted = await extractDocumentText(
+          coverLetter.kind,
+          coverLetter.bytes,
+        );
+        if (extracted) coverLetterBody = extracted;
+      }
+
+      application = await prisma.application.create({
+        data: {
+          tenantId: job.tenantId,
+          name: validation.data.name,
+          email: validation.data.email,
+          phone: validation.data.phone || null,
+          resumePath: `/api/uploads/${resumeName}`,
+          resumeText,
+          coverLetterPath,
+          coverLetterText: coverLetterBody,
+          consentGiven: true,
+          consentAt: new Date(),
+          privacyPolicyVersion: PRIVACY_POLICY_VERSION,
+          jobId: job.id,
+        },
+      });
+    } catch (error) {
+      // Nothing referenced the files yet: without this cleanup every failed
+      // submission leaves them on disk, and the submitter is anonymous so
+      // nothing else would ever remove them.
+      await rm(path.join(UPLOADS_DIR, resumeName), { force: true });
+      if (coverLetterName) {
+        await rm(path.join(UPLOADS_DIR, coverLetterName), { force: true });
+      }
+      throw error;
     }
-
-    const application = await prisma.application.create({
-      data: {
-        tenantId: job.tenantId,
-        name: validation.data.name,
-        email: validation.data.email,
-        phone: validation.data.phone || null,
-        resumePath: `/api/uploads/${resumeName}`,
-        resumeText,
-        coverLetterPath,
-        coverLetterText: coverLetterBody,
-        consentGiven: true,
-        consentAt: new Date(),
-        privacyPolicyVersion: PRIVACY_POLICY_VERSION,
-        jobId: job.id,
-      },
-    });
 
     // Persist the Yes/No answers to Conditions.
     if (conditionAnswers.length > 0) {
@@ -511,6 +522,7 @@ export async function GET() {
         : {}),
     },
     orderBy: { appliedAt: "desc" },
+    take: 500,
     select: {
       id: true,
       name: true,

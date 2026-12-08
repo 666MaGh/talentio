@@ -36,6 +36,7 @@ export async function GET() {
       ...(!isAdmin && currentUserId ? { job: { is: { createdById: currentUserId } } } : {}),
     },
     orderBy: [{ evaluation: { score: "desc" } }, { appliedAt: "asc" }],
+    take: 1000,
     select: {
       id: true,
       name: true,
