@@ -1,9 +1,13 @@
 import { auth } from "@/lib/auth";
+import { createInviteToken } from "@/lib/invite-token";
+import { sendMembershipInvite } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant } from "@/lib/tenant";
 import bcrypt from "bcryptjs";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+
+const APP_URL = process.env.APP_URL ?? "http://localhost:3000";
 
 /**
  * Users are global (one login per email) but membership is per tenant. The list
@@ -81,13 +85,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "This person is already in your organisation" }, { status: 409 });
     }
 
-    const membership = await prisma.membership.create({
-      data: { tenantId, userId: existing.id, role },
-      select: { role: true },
+    // The email is already a login, so their password stays theirs: invite
+    // instead of adding, and let them accept with their own credentials.
+    // The link is also returned so a deployment without a mail provider can
+    // hand it over some other way; it is accepted only while signed in as
+    // that account.
+    const inviteUrl = `${APP_URL}/invite?token=${createInviteToken({
+      userId: existing.id,
+      tenantId,
+      role,
+    })}`;
+    await sendMembershipInvite({
+      to: existing.email,
+      orgName: active.tenant.name,
+      role,
+      url: inviteUrl,
     });
     return NextResponse.json(
-      { id: existing.id, email: existing.email, role: membership.role, createdAt: new Date() },
-      { status: 201 },
+      { invited: true, email: existing.email, role, inviteUrl },
+      { status: 202 },
     );
   }
 

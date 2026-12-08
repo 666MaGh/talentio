@@ -334,3 +334,33 @@ export async function sendReplyNotice(input: {
   });
   if (error) throw new Error(error.message);
 }
+
+/**
+ * Tells an existing Talentio user they were invited to an organisation.
+ * Nothing is added to their account until they open the link while signed in
+ * as themselves. Never throws for a missing provider; the admin sees the
+ * invitation link in the API response either way.
+ */
+export async function sendMembershipInvite(input: {
+  to: string;
+  orgName: string;
+  role: string;
+  url: string;
+}): Promise<void> {
+  const resend = getResend();
+  if (!resend) {
+    logger.warn("Email: RESEND_API_KEY not set, membership invite not sent");
+    return;
+  }
+  const { error } = await resend.emails.send({
+    from: FROM,
+    to: input.to,
+    subject: `Join ${input.orgName} on Talentio`,
+    html: `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#111827;">
+  <p>You have been invited to join <strong>${escapeHtml(input.orgName)}</strong> as ${input.role === "ADMIN" ? "an administrator" : "a recruiter"}.</p>
+  <p><a href="${escapeHtml(input.url)}" style="color:#1e3a8a;">Accept the invitation</a>. The link works for seven days.</p>
+  <p style="font-size:12px;color:#6b7280;">If you were not expecting this, ignore the mail — nothing is added to your account until you accept.</p>
+</div>`,
+  });
+  if (error) throw new Error(error.message);
+}
