@@ -1,3 +1,4 @@
+import { runWithDbContext } from "@/lib/db-context";
 import { prisma } from "@/lib/prisma";
 import { isSessionUsable, type SessionUsability } from "@/lib/session-usable";
 import { isSuperAdminEmail } from "@/lib/super-admin";
@@ -12,10 +13,14 @@ const lookUpUsability = cache(
     userId: string,
     email: string | null | undefined,
   ): Promise<SessionUsability> => {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { memberships: { select: { id: true }, take: 1 } },
-    });
+    // The session is checked before any tenant is known, so the lookup runs
+    // under the user's id alone; Membership's policy accepts it.
+    const user = await runWithDbContext({ userId }, () =>
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { memberships: { select: { id: true }, take: 1 } },
+      }),
+    );
     return {
       userExists: user !== null,
       membershipCount: user?.memberships.length ?? 0,

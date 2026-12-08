@@ -13,7 +13,9 @@ import { PrismaClient } from "../generated/client";
 import { DEFAULT_EMAIL_TEMPLATES } from "../lib/email-templates";
 
 const connectionString =
-  process.env.DATABASE_URL ?? "postgres://talentio:talentio@localhost:5433/talentio";
+  process.env.DATABASE_ADMIN_URL ??
+  process.env.DATABASE_URL ??
+  "postgres://talentio:talentio@localhost:5433/talentio";
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 

@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { setDbContext } from "@/lib/db-context";
 import { verifyInviteToken } from "@/lib/invite-token";
 import { prisma } from "@/lib/prisma";
 import { AcceptInvite } from "./accept-invite";
@@ -57,7 +58,8 @@ export default async function InvitePage({
       />
     );
   }
-  if (session.user?.id !== payload.userId) {
+  const sessionUserId = session.user?.id;
+  if (!sessionUserId || sessionUserId !== payload.userId) {
     return (
       <Notice
         title="Another account is invited"
@@ -65,6 +67,8 @@ export default async function InvitePage({
       />
     );
   }
+
+  setDbContext({ userId: sessionUserId });
 
   return <AcceptInvite token={token} orgName={tenant.name} role={payload.role} />;
 }

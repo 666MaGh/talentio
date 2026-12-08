@@ -1,9 +1,11 @@
 import 'dotenv/config';
-import { defineConfig, env } from 'prisma/config';
+import { defineConfig } from 'prisma/config';
 
 export default defineConfig({
   schema: 'schema/schema.prisma',
   datasource: {
-    url: env('DATABASE_URL'),
+    // Migrations and seeds run as the database owner; the app itself connects
+    // as the restricted talentio_app role (see deploy/rls.sql).
+    url: process.env.DATABASE_ADMIN_URL ?? process.env.DATABASE_URL ?? '',
   },
 });

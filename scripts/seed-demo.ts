@@ -19,7 +19,9 @@ import { PrismaClient } from "../generated/client";
 import { DEMO_EMAIL, DEMO_PASSWORD } from "../lib/demo-account";
 
 const connectionString =
-  process.env.DATABASE_URL ?? "postgres://talentio:talentio@localhost:5433/talentio";
+  process.env.DATABASE_ADMIN_URL ??
+  process.env.DATABASE_URL ??
+  "postgres://talentio:talentio@localhost:5433/talentio";
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 

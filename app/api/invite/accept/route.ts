@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { setDbContext } from "@/lib/db-context";
 import { verifyInviteToken } from "@/lib/invite-token";
 import { prisma } from "@/lib/prisma";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -25,6 +26,8 @@ export async function POST(req: NextRequest) {
       { status: 401 },
     );
   }
+
+  setDbContext({ userId });
 
   const limit = consumeRateLimit("invite-accept", userId, 10, 60 * 60 * 1000);
   if (!limit.allowed) {

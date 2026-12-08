@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { runWithDbContext, setDbContext } from "@/lib/db-context";
 import { PRIVACY_POLICY_VERSION } from "@/lib/brand";
 import { isDemoTenantId } from "@/lib/demo";
 import { inngest } from "@/lib/inngest";
@@ -165,10 +166,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const job = await prisma.job.findUnique({
-      where: publicJobWhere({ id: jobId }),
-      select: { id: true, tenantId: true },
-    });
+    // The public form has no tenant context; this anchor lookup is the one
+    // narrow bypassed read, and everything after it runs under the job's tenant.
+    const job = await runWithDbContext({ bypass: true }, () =>
+      prisma.job.findUnique({
+        where: publicJobWhere({ id: jobId }),
+        select: { id: true, tenantId: true },
+      }),
+    );
     if (!job) {
       return NextResponse.json(
         { error: "This job listing is no longer accepting applications." },
@@ -185,6 +190,8 @@ export async function POST(req: NextRequest) {
         { status: 403 },
       );
     }
+
+    setDbContext({ tenantId: job.tenantId });
 
     const requestIp = getRequestIp(req.headers);
     const ipLimit = consumeRateLimit(

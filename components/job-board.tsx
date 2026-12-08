@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { heroImageSources } from "@/lib/hero-image";
 import { publicJobWhere } from "@/lib/job-visibility";
 import { prisma } from "@/lib/prisma";
+import { runWithDbContext } from "@/lib/db-context";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 import {
     ArrowRightIcon,
@@ -39,27 +40,29 @@ export default async function JobBoard({
 }) {
   const base = `/t/${tenant.slug}`;
 
-  const listings = await prisma.job.findMany({
-    where: publicJobWhere({
-      tenantId: tenant.id,
-      ...(search
-        ? {
-            OR: [
-              { title: { contains: search } },
-              { location: { contains: search } },
-            ],
-          }
-        : {}),
+  const listings = await runWithDbContext({ tenantId: tenant.id }, () =>
+    prisma.job.findMany({
+      where: publicJobWhere({
+        tenantId: tenant.id,
+        ...(search
+          ? {
+              OR: [
+                { title: { contains: search } },
+                { location: { contains: search } },
+              ],
+            }
+          : {}),
+      }),
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        slug: true,
+        title: true,
+        description: true,
+        location: true,
+      },
     }),
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      description: true,
-      location: true,
-    },
-  });
+  );
 
   const safeListings = listings.map((listing) => ({
     ...listing,

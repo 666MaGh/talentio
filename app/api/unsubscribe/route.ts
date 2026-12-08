@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { runWithDbContext, setDbContext } from "@/lib/db-context";
 import { verifyUnsubscribeToken } from "@/lib/public-tokens";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -19,10 +20,13 @@ export async function GET(req: NextRequest) {
     return new NextResponse("Invalid unsubscribe link.", { status: 400, headers: { "Content-Type": "text/plain" } });
   }
 
-  const application = await prisma.application.findUnique({ where: { id: applicationId }, select: { id: true } });
+  const application = await runWithDbContext({ bypass: true }, () =>
+    prisma.application.findUnique({ where: { id: applicationId }, select: { id: true, tenantId: true } }),
+  );
   if (!application) {
     return new NextResponse("Not found.", { status: 404, headers: { "Content-Type": "text/plain" } });
   }
+  setDbContext({ tenantId: application.tenantId });
 
   // Verified tokens are base64url and cannot carry markup, but the escape
   // keeps the attribute safe even if the token format ever changes.
@@ -75,11 +79,14 @@ export async function POST(req: NextRequest) {
     return new NextResponse("Invalid unsubscribe link.", { status: 400, headers: { "Content-Type": "text/plain" } });
   }
 
-  const application = await prisma.application.findUnique({ where: { id: applicationId }, select: { id: true } });
+  const application = await runWithDbContext({ bypass: true }, () =>
+    prisma.application.findUnique({ where: { id: applicationId }, select: { id: true, tenantId: true } }),
+  );
   if (!application) {
     return new NextResponse("Not found.", { status: 404, headers: { "Content-Type": "text/plain" } });
   }
 
+  setDbContext({ tenantId: application.tenantId });
   await prisma.application.update({ where: { id: applicationId }, data: { emailOptOut: true } });
 
   const html = `<!DOCTYPE html>

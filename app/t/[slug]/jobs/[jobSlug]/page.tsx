@@ -1,4 +1,5 @@
 import { DEMO_TENANT_SLUG } from "@/lib/demo";
+import { setDbContext } from "@/lib/db-context";
 import { publicJobWhere } from "@/lib/job-visibility";
 import { prisma } from "@/lib/prisma";
 import { sanitizeRichText } from "@/lib/sanitize-html";
@@ -23,6 +24,7 @@ export default async function JobApplyPage({
     select: { id: true, name: true, slug: true, logoUrl: true, companyDescription: true },
   });
   if (!tenant) notFound();
+  setDbContext({ tenantId: tenant.id });
 
   const job = await prisma.job.findFirst({
     where: publicJobWhere({ tenantId: tenant.id, slug: jobSlug }),

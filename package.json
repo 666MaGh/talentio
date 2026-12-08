@@ -24,6 +24,7 @@
     "start": "next start",
     "test": "tsx --test tests/**/*.test.ts",
     "test:eval": "tsx scripts/eval-synthetic.ts --provider mock",
+    "test:rls": "tsx scripts/test-rls.ts",
     "eval:synthetic": "tsx scripts/eval-synthetic.ts",
     "lint": "eslint . --max-warnings=0",
     "db:migrate": "prisma migrate dev --schema=schema/schema.prisma",

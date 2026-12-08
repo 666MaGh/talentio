@@ -1,4 +1,5 @@
 import { auth } from "@/lib/auth";
+import { runWithDbContext, setDbContext } from "@/lib/db-context";
 import { publicJobWhere } from "@/lib/job-visibility";
 import { prisma } from "@/lib/prisma";
 import { getActiveTenant } from "@/lib/tenant";
@@ -44,13 +45,16 @@ export async function GET(
       return NextResponse.json({ error: "Job not found" }, { status: 404 });
     }
   } else {
-    const job = await prisma.job.findFirst({
-      where: publicJobWhere({ id }),
-      select: { id: true },
-    });
+    const job = await runWithDbContext({ bypass: true }, () =>
+      prisma.job.findFirst({
+        where: publicJobWhere({ id }),
+        select: { id: true, tenantId: true },
+      }),
+    );
     if (!job) {
       return NextResponse.json({ questions: [] });
     }
+    setDbContext({ tenantId: job.tenantId });
   }
 
   const questions = await prisma.screeningQuestion.findMany({
@@ -133,9 +137,12 @@ export async function PUT(
     );
   }
 
-  // Replace all questions atomically
-  await prisma.$transaction(async (tx) => {
-    await tx.screeningQuestion.deleteMany({ where: { jobId: id } });
+  // Replace all questions atomically. The transaction client is pinned by
+  // the engine outside the request's async chain; the context is re-entered
+  // around it explicitly.
+  await runWithDbContext({ tenantId: active.tenant.id }, () =>
+    prisma.$transaction(async (tx) => {
+      await tx.screeningQuestion.deleteMany({ where: { jobId: id } });
 
     for (let qi = 0; qi < parsed.data.questions.length; qi++) {
       const q = parsed.data.questions[qi];
@@ -154,7 +161,8 @@ export async function PUT(
         },
       });
     }
-  });
+    }),
+  );
 
   return NextResponse.json({ ok: true });
 }
