@@ -16,6 +16,10 @@ services:
     environment:
       DATABASE_URL: "file:/data/app.db"
       AUTH_TRUST_HOST: "true"
+      # Caddy on the host is the only proxy: the rightmost X-Forwarded-For
+      # entry it appends is the real client IP, which is what rate limiting
+      # keys on. Change this if the chain in front of the app changes.
+      TRUST_PROXY_HEADERS: "true"
     volumes:
       # Bind mounts, not named volumes, so the whole state is plain files.
       - ./data:/data                  # SQLite database + backups/
