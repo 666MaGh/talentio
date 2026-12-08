@@ -60,6 +60,6 @@ if [ ! -f data/.pg-import-done ]; then
   '
 fi
 
-docker compose up -d app
+docker compose up -d --force-recreate app
 REMOTE
 echo "deployed. check: curl -sI https://talentio.cloud/login | head -1"
