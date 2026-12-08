@@ -363,6 +363,7 @@ export type SettingCreateOrConnectWithoutTenantInput = {
 
 export type SettingCreateManyTenantInputEnvelope = {
   data: Prisma.SettingCreateManyTenantInput | Prisma.SettingCreateManyTenantInput[]
+  skipDuplicates?: boolean
 }
 
 export type SettingUpsertWithWhereUniqueWithoutTenantInput = {
@@ -1131,6 +1132,7 @@ export type SettingCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * The data used to create many Settings.
    */
   data: Prisma.SettingCreateManyInput | Prisma.SettingCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1149,6 +1151,7 @@ export type SettingCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * The data used to create many Settings.
    */
   data: Prisma.SettingCreateManyInput | Prisma.SettingCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

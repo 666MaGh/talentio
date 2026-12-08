@@ -580,6 +580,7 @@ export type RequirementCreateOrConnectWithoutJobInput = {
 
 export type RequirementCreateManyJobInputEnvelope = {
   data: Prisma.RequirementCreateManyJobInput | Prisma.RequirementCreateManyJobInput[]
+  skipDuplicates?: boolean
 }
 
 export type RequirementUpsertWithWhereUniqueWithoutJobInput = {
@@ -1519,6 +1520,7 @@ export type RequirementCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * The data used to create many Requirements.
    */
   data: Prisma.RequirementCreateManyInput | Prisma.RequirementCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1537,6 +1539,7 @@ export type RequirementCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ext
    * The data used to create many Requirements.
    */
   data: Prisma.RequirementCreateManyInput | Prisma.RequirementCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */

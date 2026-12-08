@@ -29,7 +29,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   allowedDevOrigins: ["localhost:3000", "localhost:3001"],
-  serverExternalPackages: ["pino", "pino-pretty", "better-sqlite3", "mammoth", "sharp"],
+  serverExternalPackages: ["pino", "pino-pretty", "mammoth", "sharp"],
   async headers() {
     return [
       {

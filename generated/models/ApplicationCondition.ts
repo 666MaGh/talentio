@@ -408,6 +408,7 @@ export type ApplicationConditionCreateOrConnectWithoutRequirementInput = {
 
 export type ApplicationConditionCreateManyRequirementInputEnvelope = {
   data: Prisma.ApplicationConditionCreateManyRequirementInput | Prisma.ApplicationConditionCreateManyRequirementInput[]
+  skipDuplicates?: boolean
 }
 
 export type ApplicationConditionUpsertWithWhereUniqueWithoutRequirementInput = {
@@ -455,6 +456,7 @@ export type ApplicationConditionCreateOrConnectWithoutApplicationInput = {
 
 export type ApplicationConditionCreateManyApplicationInputEnvelope = {
   data: Prisma.ApplicationConditionCreateManyApplicationInput | Prisma.ApplicationConditionCreateManyApplicationInput[]
+  skipDuplicates?: boolean
 }
 
 export type ApplicationConditionUpsertWithWhereUniqueWithoutApplicationInput = {
@@ -1245,6 +1247,7 @@ export type ApplicationConditionCreateManyArgs<ExtArgs extends runtime.Types.Ext
    * The data used to create many ApplicationConditions.
    */
   data: Prisma.ApplicationConditionCreateManyInput | Prisma.ApplicationConditionCreateManyInput[]
+  skipDuplicates?: boolean
 }
 
 /**
@@ -1263,6 +1266,7 @@ export type ApplicationConditionCreateManyAndReturnArgs<ExtArgs extends runtime.
    * The data used to create many ApplicationConditions.
    */
   data: Prisma.ApplicationConditionCreateManyInput | Prisma.ApplicationConditionCreateManyInput[]
+  skipDuplicates?: boolean
   /**
    * Choose, which related nodes to fetch as well
    */
