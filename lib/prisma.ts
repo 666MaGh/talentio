@@ -62,7 +62,12 @@ function createPrismaClient() {
   const connectionString =
     process.env.DATABASE_URL ?? "postgres://talentio_app:talentio_app@localhost:5433/talentio";
   const pool = createContextPool(connectionString);
-  assertRlsEnforced(pool);
+  // During `next build` the placeholder connection string points nowhere and
+  // page-data collection still imports this module; the probe would kill the
+  // build worker. The guard belongs to serving, not to building.
+  if (process.env.NEXT_PHASE !== "phase-production-build") {
+    assertRlsEnforced(pool);
+  }
   const adapter = new PrismaPg(pool as unknown as Pool);
   return withAsyncFrames(new PrismaClient({ adapter }));
 }
