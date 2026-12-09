@@ -35,5 +35,11 @@ uncommitted demo-login fix from 2026-12-09 (`app/demo/login/route.ts`,
 
 ## Status
 
-Implemented on `feat/job-actions-ui`, uncommitted, not deployed. Awaiting user
-go-ahead to commit/deploy, and the B email address.
+Committed (`3b6067c`), pushed, PR #10 open, **deployed 2026-12-09** and
+verified in prod: demo login POST returns 200 `{ok:true}` and lands on
+`/recruiter` (original 403 bug gone), duplicate endpoint 201 + test draft
+deleted, landing page serves the new card with stage tones. The app container
+exited cleanly right after the deploy script's image check; restarted with
+`docker compose up -d --force-recreate --no-deps app`, healthy on
+`talentio:current`. B (new super-admin account) still pending: needs the
+email address from the user.
