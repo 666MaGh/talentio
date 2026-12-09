@@ -39,7 +39,7 @@ import { toast } from "sonner";
 import {
   STAGE_LABELS,
   STAGE_VALUES,
-  stageBadgeVariant,
+  stageToneClass,
   type StageValue,
 } from "@/lib/stages";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -441,7 +441,7 @@ function ApplicationsList({
                 </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant={stageBadgeVariant(application.stage as StageValue)}>
+                    <Badge variant="outline" className={stageToneClass(application.stage)}>
                       {STAGE_LABELS[application.stage as StageValue] ?? application.stage}
                     </Badge>
                     <StageSelect application={application} />
@@ -455,8 +455,11 @@ function ApplicationsList({
                     </span>
                   ) : assessment ? (
                     <span
-                      className="measured text-xl leading-none font-normal"
-                      style={{ color: scoreColors(assessment.score).text }}
+                      className="measured inline-flex min-w-11 items-center justify-center rounded-md px-2 py-1 text-lg leading-none font-semibold"
+                      style={{
+                        color: scoreColors(assessment.score).text,
+                        backgroundColor: scoreColors(assessment.score).tint,
+                      }}
                       title={band?.label}
                     >
                       {assessment.score}

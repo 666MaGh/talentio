@@ -4,6 +4,7 @@ import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { sanitizeRichText } from "@/lib/sanitize-html";
 import { jobSchema } from "@/lib/schemas";
+import { archiveBlockMessage } from "@/lib/stages";
 import { getActiveTenant } from "@/lib/tenant";
 import type { Session } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
@@ -71,6 +72,24 @@ export const PATCH = withDbContextScope(async function PATCH(
       if ("archived" in toggles) {
         if (typeof toggles.archived !== "boolean") {
           return NextResponse.json({ error: "archived must be a boolean" }, { status: 400 });
+        }
+        if (toggles.archived) {
+          // An archived Job's Applications can no longer be worked, so every
+          // one must already be settled as Hired or Rejected.
+          const openCount = await prisma.application.count({
+            where: {
+              jobId: id,
+              tenantId: active.tenant.id,
+              stage: { notIn: ["HIRED", "REJECTED"] },
+            },
+          });
+          const blocked = archiveBlockMessage(openCount);
+          if (blocked) {
+            return NextResponse.json(
+              { error: blocked, openApplications: openCount },
+              { status: 409 },
+            );
+          }
         }
         data.archivedAt = toggles.archived ? new Date() : null;
         // An archived Job is never open to applicants.

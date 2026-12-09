@@ -13,7 +13,21 @@ export type DbContext = {
   bypass?: boolean;
 };
 
-const storage = new AsyncLocalStorage<DbContext>();
+/**
+ * One AsyncLocalStorage per process, not per module instance.
+ *
+ * Next keeps separate module graphs per route and, in dev, re-evaluates them
+ * freely; lib/prisma survives that by caching the client on globalThis — but
+ * that client's pool reads the context through THIS module. If each module
+ * graph got its own `storage`, a query started from one graph would write to
+ * an ALS the pool never reads, and the statement would run with no context
+ * (silently empty under RLS). Anchoring the store on globalThis pins every
+ * copy of this module to the same instance.
+ */
+const contextGlobal = globalThis as unknown as {
+  __talentioDbContextStorage?: AsyncLocalStorage<DbContext>;
+};
+const storage = (contextGlobal.__talentioDbContextStorage ??= new AsyncLocalStorage<DbContext>());
 
 /** Identifies this module instance; a mismatch means the ALS is duplicated. */
 export const ALS_INSTANCE_ID = `als-${Math.random().toString(36).slice(2)}`;

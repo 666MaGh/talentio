@@ -1,4 +1,5 @@
 import { withDbContextScope } from "@/lib/db-context";
+import DuplicateListing from "@/app/recruiter/DuplicateListing";
 import ListingArchive from "@/app/recruiter/ListingArchive";
 import ListingPublication from "@/app/recruiter/ListingPublication";
 import PageHeader from "@/components/layout/page-header";
@@ -146,6 +147,7 @@ export default withDbContextScope(async function JobOverviewPage({
                 <ListingPublication id={job.id} published={job.isActive} />
               )}
               <ListingArchive id={job.id} archived={Boolean(job.archivedAt)} />
+              <DuplicateListing id={job.id} title={job.title} withLabel />
               <Button asChild variant="outline">
                 <Link href={`/recruiter/jobs/${job.id}`}>
                   <KanbanIcon data-icon="inline-start" />
