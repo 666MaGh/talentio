@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { CopySimpleIcon } from "@phosphor-icons/react";
+import { LinkSimpleIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 /** Copies the address applicants use; `path` is relative to this site. */
@@ -17,7 +17,7 @@ export default function CopyPublicLink({ path }: { path: string }): React.ReactE
 
   return (
     <Button type="button" variant="outline" onClick={() => void copy()}>
-      <CopySimpleIcon data-icon="inline-start" />
+      <LinkSimpleIcon data-icon="inline-start" />
       Copy public link
     </Button>
   );

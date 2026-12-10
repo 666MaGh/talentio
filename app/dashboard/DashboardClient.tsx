@@ -3,7 +3,7 @@
 import PageHeader from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { scoreBand, scoreColors } from "@/lib/scoring";
-import { STAGE_LABELS } from "@/lib/stages";
+import { STAGE_LABELS, stageToneClass } from "@/lib/stages";
 import {
   BellRingingIcon,
   BriefcaseIcon,
@@ -53,20 +53,6 @@ type Props = {
   role: string | undefined;
   isSuperAdmin: boolean;
   tenantSlug: string;
-};
-
-/**
- * Stage is a state, not a colour code: one cool blue for anything the
- * instrument is still reading, green only once the outcome is settled, and
- * grey for what is out of play. Amber is reserved for the person-facing CTA,
- * never for a status.
- */
-const stageTone: Record<string, string> = {
-  NEW: "border-border bg-muted text-foreground",
-  INTERVIEW: "border-cool/40 bg-cool-soft text-cool",
-  OFFER: "border-ok/30 bg-ok-soft text-ok",
-  HIRED: "border-ok/40 bg-ok-soft text-ok",
-  REJECTED: "border-border bg-background text-muted-foreground",
 };
 
 function Metric({
@@ -373,7 +359,7 @@ export function DashboardClient({
                         </span>
                       </span>
                       <span
-                        className={`tabular-nums w-8 shrink-0 text-right text-sm ${
+                        className={`tabular-nums inline-flex min-w-9 shrink-0 items-center justify-center rounded-md px-1.5 py-0.5 text-sm ${
                           app.score === null
                             ? "text-muted-foreground"
                             : "font-semibold"
@@ -381,7 +367,10 @@ export function DashboardClient({
                         style={
                           app.score === null
                             ? undefined
-                            : { color: scoreColors(app.score).text }
+                            : {
+                                color: scoreColors(app.score).text,
+                                backgroundColor: scoreColors(app.score).tint,
+                              }
                         }
                         title={band?.label ?? "Not scored"}
                       >
@@ -389,7 +378,7 @@ export function DashboardClient({
                       </span>
                       <span
                         className={`shrink-0 rounded-md border px-1.5 py-0.5 text-xs font-medium ${
-                          stageTone[app.stage] ?? stageTone.REJECTED
+                          stageToneClass(app.stage)
                         }`}
                       >
                         {STAGE_LABELS[app.stage as keyof typeof STAGE_LABELS] ??

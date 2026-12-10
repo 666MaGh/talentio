@@ -1,5 +1,6 @@
 "use client";
 
+import DuplicateListing from "./DuplicateListing";
 import ListingArchive from "./ListingArchive";
 import ListingPublication from "./ListingPublication";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +23,7 @@ import {
     CaretLeftIcon,
     CaretRightIcon,
     CopySimpleIcon,
+    LinkSimpleIcon,
     MagnifyingGlassIcon,
     MapPinIcon,
     PencilSimpleIcon,
@@ -1069,8 +1071,9 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                             }}
                             title="Copy public job link"
                           >
-                            <CopySimpleIcon />
+                            <LinkSimpleIcon />
                           </Button>}
+                          <DuplicateListing id={listing.id} title={listing.title} />
                           <Button
                             variant="outline"
                             onClick={() => {

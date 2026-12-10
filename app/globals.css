@@ -71,6 +71,8 @@
   --color-ok-soft: var(--ok-soft);
   --color-bad: var(--bad);
   --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
   --color-accent-soft: var(--accent-soft);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -118,6 +120,8 @@
   --ok-soft: oklch(90% 0.03 150);
   --bad: oklch(55% 0.17 25);
   --bad-soft: oklch(92% 0.035 25);
+  --warn: oklch(50% 0.14 75);
+  --warn-soft: oklch(93% 0.05 82);
 
   --chart-1: oklch(36% 0.13 262);
   --chart-2: oklch(48% 0.12 245);
@@ -171,6 +175,8 @@
   --ok-soft: oklch(24.5% 0.03 150);
   --bad: oklch(70% 0.17 25);
   --bad-soft: oklch(24.5% 0.035 25);
+  --warn: oklch(80% 0.13 82);
+  --warn-soft: oklch(28% 0.05 82);
 
   --chart-1: oklch(76% 0.12 255);
   --chart-2: oklch(77% 0.12 245);

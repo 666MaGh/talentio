@@ -1,6 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { scoreBand, scoreColors } from "@/lib/scoring";
-import { STAGE_LABELS, stageBadgeVariant, type StageValue } from "@/lib/stages";
+import { STAGE_LABELS, stageToneClass, type StageValue } from "@/lib/stages";
 import { FileTextIcon } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -64,7 +64,7 @@ export default function ApplicantCard({
             {data.jobTitle ?? "General Position"}
           </p>
         </div>
-        <Badge variant={stageBadgeVariant(stage)} className="shrink-0">
+        <Badge variant="outline" className={`shrink-0 ${stageToneClass(stage)}`}>
           {STAGE_LABELS[stage] ?? data.stage}
         </Badge>
       </div>

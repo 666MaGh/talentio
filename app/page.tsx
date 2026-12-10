@@ -1,6 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DEMO_TENANT_SLUG } from "@/lib/demo";
+import { scoreColors } from "@/lib/scoring";
+import { stageToneClass } from "@/lib/stages";
 import { prisma } from "@/lib/prisma";
 import {
   BriefcaseIcon,
@@ -46,69 +48,79 @@ const CARRIES = [
 ];
 
 /**
- * The signature: one candidate, as the product actually shows them.
- * A reading at display size, who it is, when it was made, and why.
+ * The signature: one candidate, exactly as the backend ApplicantCard renders
+ * them — same sections, same classes, same score tint — so the landing page
+ * shows the product as it is, with sample data and no links.
  */
 function ReadingPanel() {
+  const colors = scoreColors(92);
+
   return (
-    <div className="panel-grid">
-      <div className="flex items-start justify-between gap-4 px-5 py-4">
-        <div>
-          <p className="text-sm font-medium">Anna Lindberg</p>
-          <p className="measured mt-1 text-xs text-muted-foreground">
+    <article className="flex min-w-0 flex-col box overflow-hidden border border-border/50 bg-card">
+      <div className="flex items-start justify-between gap-3 px-5 py-4">
+        <div className="min-w-0">
+          <p className="block truncate text-lg font-semibold tracking-tight">
+            Anna Lindberg
+          </p>
+          <p className="measured mt-1 truncate text-sm text-muted-foreground">
             Senior Frontend Developer
           </p>
         </div>
-        <Badge variant="secondary" className="measured shrink-0 text-xs">
-          demo record
+        <Badge variant="outline" className={`shrink-0 ${stageToneClass("NEW")}`}>
+          New
         </Badge>
       </div>
 
-      <div className="px-5 py-5">
+      <div className="px-5 py-4" style={{ backgroundColor: colors.tint }}>
         <div className="flex items-end gap-3">
-          <span className="reading">92</span>
-          <span className="measured pb-1.5 text-xs text-muted-foreground">
+          <span
+            className="measured text-5xl leading-none font-normal tracking-tight"
+            style={{ color: colors.text }}
+          >
+            92
+          </span>
+          <span className="measured pb-1 text-sm text-muted-foreground">
             of 100, strong match
           </span>
         </div>
       </div>
 
-      <div className="bg-muted/60 px-5 py-4">
-        <p className="text-xs leading-relaxed text-muted-foreground">
+      <div className="bg-muted/60 px-5 py-3">
+        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
           Seven years building React applications, including two design systems
           used by several product teams. Strong accessibility background.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-px bg-border">
+      <div className="grid grid-cols-2 gap-px bg-border/50">
         <div className="bg-card px-5 py-3">
-          <p className="measured text-xs text-muted-foreground">strengths</p>
+          <p className="measured text-xs font-medium uppercase tracking-wide text-muted-foreground">strengths</p>
           <ul className="mt-1.5 flex flex-col gap-1">
-            <li className="text-xs text-muted-foreground">
+            <li className="text-sm text-muted-foreground">
               <span className="text-ok">+</span> 7 years of React in production
             </li>
-            <li className="text-xs text-muted-foreground">
+            <li className="text-sm text-muted-foreground">
               <span className="text-ok">+</span> Built a design system
             </li>
           </ul>
         </div>
         <div className="bg-card px-5 py-3">
-          <p className="measured text-xs text-muted-foreground">gaps</p>
+          <p className="measured text-xs font-medium uppercase tracking-wide text-muted-foreground">gaps</p>
           <ul className="mt-1.5 flex flex-col gap-1">
-            <li className="text-xs text-muted-foreground">
+            <li className="text-sm text-muted-foreground">
               <span className="text-bad">−</span> No server-side rendering at scale
             </li>
           </ul>
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-5 py-3">
-        <p className="measured text-xs text-cool">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/50 px-5 py-3">
+        <p className="measured truncate text-xs text-cool">
           evaluator v2 · 2026-11-21 09:14
         </p>
         <p className="measured text-xs text-muted-foreground">model: mock</p>
       </div>
-    </div>
+    </article>
   );
 }
 

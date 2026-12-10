@@ -151,7 +151,7 @@ export default function PasskeySection({
       <CardHeader>
         <CardTitle>Passkeys</CardTitle>
         <CardDescription>
-          Sign in with your fingerprint, face or device PIN instead of your password. Your password keeps working.
+          Sign in with your fingerprint, face or device PIN instead of your password. Your password keeps working. The passkey is saved in your device’s password manager (iCloud Keychain on Apple devices, Google Password Manager in Chrome) and syncs between your devices — no hardware key needed.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
