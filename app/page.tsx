@@ -1,3 +1,4 @@
+import { HiringShowcase } from "@/components/hiring-showcase";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DEMO_TENANT_SLUG } from "@/lib/demo";
@@ -12,24 +13,6 @@ export const metadata: Metadata = {
   description:
     "Tired of sorting through endless CVs? Talentio is an AI-powered applicant tracking system (ATS) for small businesses. Less paperwork. Better-informed hiring decisions.",
 };
-
-const STEPS = [
-  {
-    n: "01",
-    title: "Tell us what you need.",
-    body: "Create a job listing. Set your requirements. Ask the questions that actually matter.",
-  },
-  {
-    n: "02",
-    title: "Get the word out.",
-    body: "Share your job listing wherever your next employee might be.",
-  },
-  {
-    n: "03",
-    title: "Meet the right people.",
-    body: "Get a ranked shortlist. See who matches, who doesn’t and why. You make the call.",
-  },
-];
 
 const INCLUDED = [
   {
@@ -195,7 +178,7 @@ export default async function Home() {
               Tired of bullshit applications?
             </h1>
             <p className="mt-5 max-w-[32ch] text-[clamp(1.25rem,2vw+0.75rem,2rem)] font-medium leading-snug">
-              See which applicants meet your requirements — and why.
+              We cut through the noise!
             </p>
             <p className="mt-5 max-w-[46ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
               Recruitment software for small businesses.
@@ -225,6 +208,20 @@ export default async function Home() {
           </div>
 
           <ReadingPanel demoAvailable={Boolean(demo)} />
+        </div>
+      </section>
+
+      <section className="overflow-clip border-b border-border" aria-labelledby="how-it-works">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-6 py-16 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12 lg:py-24">
+          <div>
+            <h2 id="how-it-works" className="max-w-[24ch] text-[clamp(1.9rem,3.6vw,2.7rem)] font-bold">
+              See which applicants meet your requirements — and why.
+            </h2>
+            <p className="mt-5 max-w-[42ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
+              Set your hiring criteria, collect applications and review the evidence behind each match.
+            </p>
+          </div>
+          <HiringShowcase />
         </div>
       </section>
 
@@ -259,25 +256,6 @@ export default async function Home() {
                 </p>
                 <p className="measured text-xs text-cool">{row.time}</p>
                 <p className="text-xs text-muted-foreground">{row.reason}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
-            Hiring isn’t rocket science.
-          </h2>
-          <div className="mt-10 grid gap-8 sm:grid-cols-3">
-            {STEPS.map((s) => (
-              <div key={s.n}>
-                <p className="measured text-xs text-primary">{s.n}</p>
-                <h3 className="mt-3 text-sm font-medium">{s.title}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  {s.body}
-                </p>
               </div>
             ))}
           </div>
