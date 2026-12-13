@@ -4,46 +4,82 @@ import { DEMO_TENANT_SLUG } from "@/lib/demo";
 import { scoreColors } from "@/lib/scoring";
 import { stageToneClass } from "@/lib/stages";
 import { prisma } from "@/lib/prisma";
-import {
-  BriefcaseIcon,
-  ClockIcon,
-  ListChecksIcon,
-} from "@phosphor-icons/react/dist/ssr";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Talentio – No-nonsense Recruitment Software for Small Businesses",
+  description:
+    "Tired of sorting through endless CVs? Talentio is an AI-powered applicant tracking system (ATS) for small businesses. Less paperwork. Better-informed hiring decisions.",
+};
 
 const STEPS = [
   {
     n: "01",
-    title: "Post the role",
-    body: "Create a listing, add the requirements that matter, and ask the conditions that need a yes or no.",
+    title: "Tell us what you need.",
+    body: "Create a job listing. Set your requirements. Ask the questions that actually matter.",
   },
   {
     n: "02",
-    title: "Share the link",
-    body: "Every listing gets a public page under your organisation's own address.",
+    title: "Get the word out.",
+    body: "Share your job listing wherever your next employee might be.",
   },
   {
     n: "03",
-    title: "Read the shortlist",
-    body: "Candidates arrive ranked, with the reasoning and the provenance behind each score.",
+    title: "Meet the right people.",
+    body: "Get a ranked shortlist. See who matches, who doesn’t and why. You make the call.",
   },
 ];
 
-const CARRIES = [
+const INCLUDED = [
   {
-    icon: ListChecksIcon,
-    label: "The score",
-    body: "A 0 to 100 figure in one of three fixed bands, with the evidence behind every requirement.",
+    title: "Your own job page",
+    body: "Your logo, your colour and one link to share anywhere.",
   },
   {
-    icon: ClockIcon,
-    label: "The provenance",
-    body: "Which model ran, which prompt, which evaluator version. Stored so a decision can be explained later.",
+    title: "Replies in one place",
+    body: "Message applicants from Talentio. Their replies land on the application, with a copy to your own inbox.",
   },
   {
-    icon: BriefcaseIcon,
-    label: "The record",
-    body: "Every state change is kept, so you can see who moved a candidate and when.",
+    title: "Interview invites",
+    body: "Save your booking link once. Send an invite and the applicant picks a time.",
+  },
+  {
+    title: "Help writing the ad",
+    body: "AI writes the first draft. You edit it and publish.",
+  },
+  {
+    title: "A to-do list",
+    body: "New applications, unread replies and invites you haven’t sent. See what’s waiting on you.",
+  },
+  {
+    title: "No automatic rejections",
+    body: "AI never rejects anyone, and applicants can ask for a review without it.",
+  },
+];
+
+const PLANS = [
+  {
+    name: "12-month plan",
+    price: "$9",
+    body: "With a 12-month commitment. You save $32.40 a year.",
+    badge: "Best value · Save 23%",
+  },
+  {
+    name: "Month to month",
+    price: "$11.70",
+    body: "No 12-month commitment.",
+  },
+];
+
+const TOP_UPS = [
+  { credits: 50, price: "$9", perCredit: "18¢ per credit" },
+  { credits: 200, price: "$25", perCredit: "12.5¢ per credit" },
+  {
+    credits: 500,
+    price: "$49",
+    perCredit: "Under 10¢ per credit",
+    badge: "Best value",
   },
 ];
 
@@ -157,20 +193,23 @@ export default async function Home() {
 
   return (
     <main>
-      {/* ── Hero ── */}
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
           <div>
             <h1 className="max-w-[20ch] text-[clamp(2.5rem,5vw+1rem,4.25rem)] font-medium">
-              Every application, read and scored.
+              <span className="block font-extrabold">Tired of bullshit applications?</span>{" "}
+              <span className="mt-5 block text-[clamp(1.25rem,2vw+0.75rem,2rem)] font-medium">
+                We cut through the noise.
+              </span>
             </h1>
             <p className="mt-6 max-w-[46ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-              Talentio reads every CV against your requirements and shows the
-              evidence behind every score.
+              No-nonsense recruitment software for small businesses. Find out
+              who actually matches your requirements, not who’s best at writing
+              applications.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Button asChild>
-                <Link href="/signup">Create an account</Link>
+                <Link href="/signup">Start hiring</Link>
               </Button>
               <Button asChild variant="outline">
                 <Link href="/demo">Explore the demo</Link>
@@ -193,17 +232,16 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── The trail ── */}
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-medium">
-            A decision you can explain.
+          <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
+            A great CV doesn’t make a great employee.
           </h2>
           <p className="mt-4 max-w-[58ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-            Every score stores the model, the prompt and the evaluator version
-            behind it, and every state change keeps who made it. When someone
-            asks why a candidate sits where they do, the answer is in the
-            record.
+            Writing a convincing CV is one thing. Having the skills to do the
+            job is another. Talentio shows you what matches your requirements,
+            what’s missing and why. Every score has a reason. Every decision
+            leaves a record.
           </p>
 
           <div className="mt-10 overflow-hidden rounded-lg border border-border">
@@ -232,31 +270,28 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── What a score carries ── */}
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-medium">
-            What a score carries.
+          <p className="text-sm font-medium text-primary">
+            Recruitment. Minus the bullshit.
+          </p>
+          <h2 className="mt-3 max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
+            A score means nothing without an explanation.
           </h2>
-          <div className="panel-grid mt-10 sm:grid-cols-3">
-            {CARRIES.map((c) => (
-              <div key={c.label} className="px-5 py-6">
-                <c.icon className="size-5 text-primary" weight="duotone" />
-                <h3 className="mt-4 text-sm font-medium">{c.label}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  {c.body}
-                </p>
-              </div>
-            ))}
-          </div>
+          <p className="mt-4 max-w-[58ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
+            See how every candidate matches your requirements, where they fall
+            short and why they received their score.
+          </p>
+          <p className="mt-6 text-[1.0625rem] font-medium">
+            AI assesses. You decide.
+          </p>
         </div>
       </section>
 
-      {/* ── How it works ── */}
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-medium">
-            Three steps to a shortlist.
+          <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
+            Hiring isn’t rocket science.
           </h2>
           <div className="mt-10 grid gap-8 sm:grid-cols-3">
             {STEPS.map((s) => (
@@ -272,18 +307,110 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ── Closing band ── */}
-      <section>
-        <div className="mx-auto max-w-6xl px-6 py-16 text-center lg:py-20">
-          <h2 className="mx-auto max-w-[26ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-medium">
-            Read your first shortlist today.
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
+          <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
+            Everything you need. Nothing you don’t.
           </h2>
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {INCLUDED.map((item) => (
+              <div key={item.title}>
+                <h3 className="text-sm font-medium">{item.title}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  {item.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-border">
+        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
+          <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
+            Pay as you go.
+          </h2>
+          <p className="mt-4 max-w-[58ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
+            A small monthly fee. Top up with AI credits when you’re hiring.
+          </p>
+
+          <h3 className="mt-10 text-sm font-medium">
+            What do 20 credits get you?
+          </h3>
+          <p className="mt-2 max-w-[58ch] text-[1.0625rem] leading-relaxed">
+            For example, one job ad written by AI and 19 applications scored
+            against your requirements.
+          </p>
+          <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
+            One ad or one application costs one credit. Both plans include
+            everything above and 20 new credits every month.
+          </p>
+          <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
+            {PLANS.map((plan) => (
+              <div
+                key={plan.name}
+                className={`box border p-4 ${plan.badge ? "border-primary bg-primary/5" : "border-border"}`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-medium">{plan.name}</h3>
+                  {plan.badge && <Badge>{plan.badge}</Badge>}
+                </div>
+                <p className="mt-3">
+                  <span className="measured text-4xl tracking-tight">
+                    {plan.price}
+                  </span>
+                  <span className="text-sm text-muted-foreground"> / month</span>
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  {plan.body}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <h3 className="mt-12 text-sm font-medium">Need more? Top up.</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Your monthly credits are used first. Credits you buy never expire.
+          </p>
+          <div className="mt-6 grid max-w-3xl gap-8 sm:grid-cols-3">
+            {TOP_UPS.map((topUp) => (
+              <div key={topUp.credits}>
+                <div className="flex min-h-6 flex-wrap items-center gap-2">
+                  <h4 className="text-sm font-medium">
+                    {topUp.credits} credits
+                  </h4>
+                  {topUp.badge && <Badge>{topUp.badge}</Badge>}
+                </div>
+                <p className="measured mt-3 text-3xl tracking-tight">
+                  {topUp.price}
+                </p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  {topUp.perCredit}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
+            Prices in USD, excluding VAT.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
+          <h2 className="max-w-[26ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
+            Let’s move forward
+          </h2>
+          <p className="mt-4 text-[1.0625rem] leading-relaxed text-muted-foreground">
+            You’ve got a business to run.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button asChild>
-              <Link href="/signup">Create an account</Link>
+              <Link href="/signup">Start hiring</Link>
             </Button>
             <Button asChild variant="outline">
-              <Link href="/demo">Open the demo</Link>
+              <Link href="/demo">Explore the demo</Link>
             </Button>
           </div>
         </div>
