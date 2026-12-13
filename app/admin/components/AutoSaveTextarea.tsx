@@ -1,11 +1,11 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Props = {
   id: string;
-  /** The tenant column this field saves to. */
   field: string;
   label: string;
   note?: string;
@@ -14,13 +14,8 @@ type Props = {
   minHeight: string;
 };
 
-/** How long typing pauses before the field saves itself. */
 const DELAY_MS = 800;
 
-/**
- * A company-settings textarea that saves itself shortly after the last
- * keystroke, with the save state shown beside the label.
- */
 export default function AutoSaveTextarea({
   id,
   field,
@@ -33,29 +28,44 @@ export default function AutoSaveTextarea({
   const [value, setValue] = useState(initial);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
 
+  const confirmed = useRef<string | null>(initial);
+  const pending = useRef(Promise.resolve());
+  const edited = useRef(false);
+
   function update(next: string) {
+    edited.current = true;
     setValue(next);
-    setStatus(next === initial ? "idle" : "saving");
+    setStatus("saving");
   }
 
   useEffect(() => {
-    // The server already holds `initial`, so there is nothing to save until
-    // the text differs from it.
-    if (value === initial) return;
-    const timer = window.setTimeout(async () => {
-      try {
-        const res = await fetch("/api/tenant", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ [field]: value }),
-        });
-        setStatus(res.ok ? "saved" : "error");
-      } catch {
-        setStatus("error");
-      }
+    if (!edited.current) return;
+    let current = true;
+    const timer = window.setTimeout(() => {
+      pending.current = pending.current.then(async () => {
+        if (!current) return;
+        try {
+          if (value !== confirmed.current) {
+            const res = await fetch("/api/tenant", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ [field]: value }),
+            });
+            if (!res.ok) throw new Error("Save failed");
+            confirmed.current = value;
+          }
+          if (current) setStatus("saved");
+        } catch {
+          confirmed.current = null;
+          if (current) setStatus("error");
+        }
+      });
     }, DELAY_MS);
-    return () => window.clearTimeout(timer);
-  }, [field, value, initial]);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [field, value]);
 
   return (
     <div className="flex flex-col gap-2">
@@ -75,9 +85,9 @@ export default function AutoSaveTextarea({
           </span>
         )}
       </div>
-      <textarea
+      <Textarea
         id={id}
-        className={`w-full ${minHeight} rounded-md border bg-background px-3 py-2 text-sm resize-y`}
+        className={`${minHeight} resize-y`}
         placeholder={placeholder}
         value={value}
         onChange={(e) => update(e.target.value)}

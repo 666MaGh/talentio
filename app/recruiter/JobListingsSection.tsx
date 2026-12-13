@@ -461,9 +461,10 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
     }
   }
 
+  const filtered = Boolean(q) || status !== "all";
+  const firstListing = !filtered && page === 1 && total === 0;
   return (
     <div className={isPending ? "opacity-60 pointer-events-none" : ""}>
-      {/* Section header */}
       <div className="mb-5 flex items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="text-2xl font-bold tracking-tight">
@@ -477,7 +478,7 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
         </div>
         {overviewHref ? (
           <Button asChild variant="outline"><Link href={overviewHref}>Back to listing</Link></Button>
-        ) : creating ? null : (
+        ) : creating || firstListing ? null : (
           <Button asChild variant="default">
             <Link href="/recruiter/add">Add listing</Link>
           </Button>
@@ -645,13 +646,26 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
           <CardContent className="flex flex-col items-center justify-center gap-3 py-14 text-center">
             <BriefcaseIcon className="size-10 text-muted-foreground" weight="thin" />
             <div>
-              <p className="text-sm font-semibold">{q || status !== "all" ? "No results" : "No listings yet"}</p>
+              <p className="text-sm font-semibold">{firstListing ? "No listings yet" : "No results"}</p>
               <p className="text-sm text-muted-foreground mt-1">
-                {q || status !== "all"
-                  ? "Try adjusting your search or filters."
-                  : "Create your first job listing to start receiving applications."}
+                {firstListing
+                  ? "Create your first job listing to start receiving applications."
+                  : "Return to all listings to see available jobs."}
               </p>
             </div>
+            {!firstListing ? (
+              <Button variant="outline" onClick={() => {
+                clearTimeout(searchTimerRef.current);
+                setSearchInput("");
+                router.push("/recruiter");
+              }}>
+                {filtered ? "Clear filters" : "View all listings"}
+              </Button>
+            ) : (
+              <Button asChild>
+                <Link href="/recruiter/add">Create your first listing</Link>
+              </Button>
+            )}
           </CardContent>
         </Card>
       ) : (

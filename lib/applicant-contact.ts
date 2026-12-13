@@ -1,0 +1,2 @@
+export const APPLICANT_NAME_LIMIT = 100;
+export const APPLICANT_EMAIL_LIMIT = 254;

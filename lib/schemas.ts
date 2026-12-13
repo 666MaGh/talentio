@@ -1,10 +1,11 @@
+import { APPLICANT_NAME_LIMIT, APPLICANT_EMAIL_LIMIT } from "@/lib/applicant-contact";
 import { z } from "zod";
 import { STAGE_VALUES } from "@/lib/stages";
 import type { RegistrationResponseJSON } from "@simplewebauthn/server";
 
 export const applicationSchema = z.object({
-  name: z.string().min(1, "Name is required").max(100),
-  email: z.string().email("Invalid email address"),
+  name: z.string().min(1, "Name is required").max(APPLICANT_NAME_LIMIT),
+  email: z.string().email("Invalid email address").max(APPLICANT_EMAIL_LIMIT),
   phone: z.string().trim().max(40).optional(),
   coverLetterText: z.string().trim().max(20_000).optional(),
 });

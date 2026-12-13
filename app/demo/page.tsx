@@ -11,32 +11,34 @@ import { auth } from "@/lib/auth";
 import { DEMO_EMAIL, isDemoAccountEmail } from "@/lib/demo-account";
 import { getActiveTenant } from "@/lib/tenant";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import StartDemoButton from "./StartDemoButton";
 
 export const metadata = {
   title: "Demo",
 };
 
-/**
- * The way into the demo: there is no separate demo application, only this door
- * into the real one, where the demo session may read everything and save
- * nothing.
- */
-export default async function DemoPage() {
+export default async function DemoPage({ searchParams }: {
+  searchParams: Promise<{ view?: string }>;
+}) {
+  const showCandidate = (await searchParams).view === "candidate";
+  const destination = showCandidate ? "/recruiter/applications/demo-cand-anna" : "/recruiter";
   const session = await auth();
   const signedInAsDemo = isDemoAccountEmail(session?.user?.email);
   const active = signedInAsDemo ? await getActiveTenant() : null;
+
+  if (showCandidate && active) redirect(destination);
 
   return (
     <main className="flex flex-1 items-center justify-center p-8">
       <div className="flex w-full max-w-md flex-col gap-4">
         <Card>
           <CardHeader>
-            <CardTitle>See it with real data</CardTitle>
+            <CardTitle>{showCandidate ? "Explore Anna’s application" : "See it with real data"}</CardTitle>
             <CardDescription>
-              You get a real account in a demo organisation, with listings,
-              applicants, scores and mail already in it. Walk the whole flow —
-              nothing you do is saved.
+              {showCandidate
+                ? "Open the read-only demo to see how Anna’s CV matches the Senior Frontend Developer requirements."
+                : "Explore a demo organisation with listings, applicants, scores and mail already in it."}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -55,7 +57,12 @@ export default async function DemoPage() {
               </>
             ) : (
               <>
-                <StartDemoButton />
+                {session?.user && (
+                  <p className="text-sm text-muted-foreground">
+                    Starting the demo will switch you from your current account to the demo account.
+                  </p>
+                )}
+                <StartDemoButton destination={destination} label={showCandidate ? "Open candidate in demo" : "Start the demo"} />
                 <p className="text-sm text-muted-foreground">
                   The demo stays read-only, and it never sends mail. Want your
                   own?{" "}

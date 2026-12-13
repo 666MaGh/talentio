@@ -68,7 +68,7 @@ const PLANS = [
   {
     name: "Month to month",
     price: "$11.70",
-    body: "No 12-month commitment.",
+    body: "Pay one month at a time.",
   },
 ];
 
@@ -83,12 +83,7 @@ const TOP_UPS = [
   },
 ];
 
-/**
- * The signature: one candidate, exactly as the backend ApplicantCard renders
- * them — same sections, same classes, same score tint — so the landing page
- * shows the product as it is, with sample data and no links.
- */
-function ReadingPanel() {
+function ReadingPanel({ demoAvailable }: { demoAvailable: boolean }) {
   const colors = scoreColors(92);
 
   return (
@@ -144,23 +139,23 @@ function ReadingPanel() {
           <p className="measured text-xs font-medium uppercase tracking-wide text-muted-foreground">gaps</p>
           <ul className="mt-1.5 flex flex-col gap-1">
             <li className="text-sm text-muted-foreground">
-              <span className="text-bad">−</span> No server-side rendering at scale
+              No gaps identified
             </li>
           </ul>
         </div>
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border/50 px-5 py-3">
-        <p className="measured truncate text-xs text-cool">
-          evaluator v2 · 2026-11-21 09:14
-        </p>
-        <p className="measured text-xs text-muted-foreground">model: mock</p>
-      </div>
+      {demoAvailable && (
+        <div className="border-t border-border/50 px-5 py-3">
+          <Link href="/demo?view=candidate" className="text-sm font-medium underline underline-offset-4 hover:text-primary">
+            Explore this candidate
+          </Link>
+        </div>
+      )}
     </article>
   );
 }
 
-/** Console's audit trail: a spine, a person in amber, a time in cool. */
 const TRAIL = [
   {
     event: "Received",
@@ -196,16 +191,14 @@ export default async function Home() {
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
           <div>
-            <h1 className="max-w-[20ch] text-[clamp(2.5rem,5vw+1rem,4.25rem)] font-medium">
-              <span className="block font-extrabold">Tired of bullshit applications?</span>{" "}
-              <span className="mt-5 block text-[clamp(1.25rem,2vw+0.75rem,2rem)] font-medium">
-                We cut through the noise.
-              </span>
+            <h1 className="max-w-[20ch] text-[clamp(2.5rem,5vw+1rem,4.25rem)] font-extrabold">
+              Tired of bullshit applications?
             </h1>
-            <p className="mt-6 max-w-[46ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-              No-nonsense recruitment software for small businesses. Find out
-              who actually matches your requirements, not who’s best at writing
-              applications.
+            <p className="mt-5 max-w-[32ch] text-[clamp(1.25rem,2vw+0.75rem,2rem)] font-medium leading-snug">
+              See which applicants meet your requirements — and why.
+            </p>
+            <p className="mt-5 max-w-[46ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
+              Recruitment software for small businesses.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-3">
               <Button asChild>
@@ -214,6 +207,9 @@ export default async function Home() {
               <Button asChild variant="outline">
                 <Link href="/demo">Explore the demo</Link>
               </Button>
+              <a href="#pricing" className="text-sm font-medium underline underline-offset-4 hover:text-primary">
+                Pricing
+              </a>
             </div>
             {demo && (
               <p className="mt-6 text-xs text-muted-foreground">
@@ -228,23 +224,22 @@ export default async function Home() {
             )}
           </div>
 
-          <ReadingPanel />
+          <ReadingPanel demoAvailable={Boolean(demo)} />
         </div>
       </section>
 
       <section className="border-b border-border">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
           <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
-            A great CV doesn’t make a great employee.
+            A score means nothing without an explanation.
           </h2>
           <p className="mt-4 max-w-[58ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-            Writing a convincing CV is one thing. Having the skills to do the
-            job is another. Talentio shows you what matches your requirements,
-            what’s missing and why. Every score has a reason. Every decision
-            leaves a record.
+            Each score shows which requirements the applicant meets and where
+            evidence is missing. Your team decides who moves forward and can
+            see how each decision was made.
           </p>
 
-          <div className="mt-10 overflow-hidden rounded-lg border border-border">
+          <div className="box mt-10 overflow-hidden border border-border">
             {TRAIL.map((row, i) => (
               <div
                 key={row.event}
@@ -267,24 +262,6 @@ export default async function Home() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <p className="text-sm font-medium text-primary">
-            Recruitment. Minus the bullshit.
-          </p>
-          <h2 className="mt-3 max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
-            A score means nothing without an explanation.
-          </h2>
-          <p className="mt-4 max-w-[58ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-            See how every candidate matches your requirements, where they fall
-            short and why they received their score.
-          </p>
-          <p className="mt-6 text-[1.0625rem] font-medium">
-            AI assesses. You decide.
-          </p>
         </div>
       </section>
 
@@ -325,25 +302,14 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="border-b border-border">
+      <section className="border-b border-border" aria-labelledby="pricing">
         <div className="mx-auto max-w-6xl px-6 py-16 lg:py-24">
-          <h2 className="max-w-[24ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
-            Pay as you go.
+          <h2 id="pricing" className="scroll-mt-24 text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
+            Plans and pricing
           </h2>
           <p className="mt-4 max-w-[58ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-            A small monthly fee. Top up with AI credits when you’re hiring.
-          </p>
-
-          <h3 className="mt-10 text-sm font-medium">
-            What do 20 credits get you?
-          </h3>
-          <p className="mt-2 max-w-[58ch] text-[1.0625rem] leading-relaxed">
-            For example, one job ad written by AI and 19 applications scored
-            against your requirements.
-          </p>
-          <p className="mt-2 max-w-[58ch] text-sm leading-relaxed text-muted-foreground">
-            One ad or one application costs one credit. Both plans include
-            everything above and 20 new credits every month.
+            Both plans include all features and 20 AI credits each month.
+            Prices are in USD, excluding VAT.
           </p>
           <div className="mt-6 grid max-w-3xl gap-4 sm:grid-cols-2">
             {PLANS.map((plan) => (
@@ -368,6 +334,11 @@ export default async function Home() {
             ))}
           </div>
 
+          <h3 className="mt-10 text-base font-semibold">What do 20 credits get you?</h3>
+          <p className="mt-2 max-w-[58ch] text-base leading-relaxed text-muted-foreground">
+            One credit writes one job ad or scores one application. With 20 credits,
+            you can draft an ad and score 19 applications against its requirements.
+          </p>
           <h3 className="mt-12 text-sm font-medium">Need more? Top up.</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Your monthly credits are used first. Credits you buy never expire.
@@ -391,9 +362,6 @@ export default async function Home() {
             ))}
           </div>
 
-          <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
-            Prices in USD, excluding VAT.
-          </p>
         </div>
       </section>
 

@@ -24,7 +24,7 @@ import {
   type TodoKind,
 } from "@/lib/todo-rules";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -58,7 +58,15 @@ export default function TodoList({
   template: MessageDraft;
 }) {
   const router = useRouter();
-  const [pickedKind, setKind] = useState<TodoKind | "ALL">("ALL");
+  const params = useSearchParams();
+  const pickedKind = TODO_KINDS.find((value) => value === params.get("kind")) ?? "ALL";
+
+  function setKind(value: TodoKind | "ALL") {
+    const url = new URL(window.location.href);
+    if (value === "ALL") url.searchParams.delete("kind");
+    else url.searchParams.set("kind", value);
+    window.history.replaceState(null, "", url);
+  }
   const [jobId, setJobId] = useState("");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -201,6 +209,7 @@ export default function TodoList({
       >
         <Button
           variant={kind === "ALL" ? "default" : "outline"}
+          aria-pressed={kind === "ALL"}
           onClick={() => setKind("ALL")}
         >
           All <span className="tabular-nums">{todos.length}</span>
@@ -209,6 +218,7 @@ export default function TodoList({
           <Button
             key={value}
             variant={kind === value ? "default" : "outline"}
+            aria-pressed={kind === value}
             disabled={counts[value] === 0 && kind !== value}
             onClick={() => setKind(value)}
           >

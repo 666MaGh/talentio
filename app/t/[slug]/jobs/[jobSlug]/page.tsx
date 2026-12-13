@@ -103,6 +103,8 @@ export default async function JobApplyPage({
 
       <ApplyForm
         job={{ ...job, description: sanitizeRichText(job.description) }}
+        companySlug={tenant.slug}
+        companyLogo={tenant.logoUrl}
         companyName={tenant.name}
         companyDescription={tenant.companyDescription}
         applicationsOpen={tenant.slug !== DEMO_TENANT_SLUG}
