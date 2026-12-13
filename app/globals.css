@@ -90,7 +90,7 @@
   --font-atk: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Light ground */
-  --background: oklch(99.4% 0.01 88);
+  --background: oklch(99.8% 0.004 88);
   --foreground: oklch(17% 0.005 250);
   --card: oklch(100% 0 0);
   --card-foreground: oklch(17% 0.005 250);
@@ -102,11 +102,11 @@
   --primary-foreground: oklch(98% 0.005 250);
   --accent-soft: oklch(90% 0.04 262);
 
-  --secondary: oklch(95% 0.012 88);
+  --secondary: oklch(97.5% 0.006 88);
   --secondary-foreground: oklch(17% 0.005 250);
-  --muted: oklch(95% 0.012 88);
+  --muted: oklch(97.5% 0.006 88);
   --muted-foreground: oklch(44% 0.01 250);
-  --accent: oklch(95% 0.012 88);
+  --accent: oklch(97.5% 0.006 88);
   --accent-foreground: oklch(17% 0.005 250);
 
   --destructive: oklch(55% 0.17 25);
@@ -136,7 +136,7 @@
   --sidebar-foreground: oklch(17% 0.005 250);
   --sidebar-primary: oklch(36% 0.13 262);
   --sidebar-primary-foreground: oklch(98% 0.005 250);
-  --sidebar-accent: oklch(95% 0.012 88);
+  --sidebar-accent: oklch(97.5% 0.006 88);
   --sidebar-accent-foreground: oklch(17% 0.005 250);
   --sidebar-border: oklch(90% 0.014 88);
   --sidebar-ring: oklch(36% 0.13 262);
