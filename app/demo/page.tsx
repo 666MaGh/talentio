@@ -32,6 +32,7 @@ export default async function DemoPage({ searchParams }: {
   return (
     <main className="flex flex-1 items-center justify-center p-8">
       <div className="flex w-full max-w-md flex-col gap-4">
+        <Link href="/" className="self-start text-sm font-medium underline underline-offset-4">Back to Talentio</Link>
         <Card>
           <CardHeader>
             <CardTitle>{showCandidate ? "Explore Anna’s application" : "See it with real data"}</CardTitle>

@@ -8,36 +8,36 @@ import CardSwap, { type CardSwapControls } from "./hiring-showcase/card-swap";
 
 const steps = [
   {
-    label: "Job setup",
-    title: "Set your requirements",
-    description: "Create a job listing and say what the person needs to bring. Add screening questions for anything a CV can’t tell you.",
-    page: "New job listing",
-    heading: "Senior Frontend Developer",
-    rows: [
-      { label: "Must have", value: "Experience building React apps" },
-      { label: "Nice to have", value: "Experience with design systems" },
-    ],
-  },
-  {
-    label: "Applications",
-    title: "Share your listing",
-    description: "Post your job link wherever you recruit. Candidates apply on your branded job page, and their CVs and answers arrive together.",
-    page: "Senior Frontend Developer",
-    heading: "Anna Lindberg",
-    rows: [
-      { label: "CV", value: "anna-lindberg.pdf" },
-      { label: "Screening answer", value: "Yes, I can work from Stockholm" },
-    ],
-  },
-  {
-    label: "Review",
-    title: "Review the evidence",
-    description: "Read the reasons behind each match and see which requirements need a closer look. Your team decides who moves forward.",
+    label: "Evidence",
+    title: "See what matches",
+    description: "Talentio checks each application against the requirements you set and points to the evidence behind each match.",
     page: "Application review",
     heading: "Anna Lindberg · 92 of 100",
     rows: [
       { label: "React experience", value: "Seven years building React applications" },
       { label: "Design systems", value: "Built two design systems used by product teams" },
+    ],
+  },
+  {
+    label: "Gaps",
+    title: "Find what needs a closer look",
+    description: "See which requirements lack evidence. Use the gaps to decide what to ask in an interview.",
+    page: "Requirement breakdown",
+    heading: "Maya Chen · 61 of 100",
+    rows: [
+      { label: "React experience", value: "Built a React dashboard" },
+      { label: "Design systems", value: "No evidence of owning a design system" },
+    ],
+  },
+  {
+    label: "Shortlist",
+    title: "Decide who moves forward",
+    description: "Read the applications and compare matches before deciding who to shortlist. Your team makes the decision.",
+    page: "Hiring board",
+    heading: "Senior Frontend Developer",
+    rows: [
+      { label: "Shortlisted", value: "Anna Lindberg" },
+      { label: "In review", value: "Maya Chen" },
     ],
   },
 ];

@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { parseBillingPlan, planLink } from "@/lib/billing-plans";
 import { auth } from "@/lib/auth";
 import { getActiveTenant } from "@/lib/tenant";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr";
@@ -17,12 +18,14 @@ import LoginForm from "./LoginForm";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ reason?: string }>;
+  searchParams: Promise<{ reason?: string; plan?: string }>;
 }) {
   // The session is read on the server so the page never shows the form to
   // someone who is already signed in, not even for a frame.
   const session = await auth();
-  const { reason } = await searchParams;
+  const query = await searchParams;
+  const { reason } = query;
+  const plan = parseBillingPlan(query.plan);
   const email = session?.user?.email;
 
   // A session without an organisation is a platform admin, who has nowhere to
@@ -54,7 +57,7 @@ export default async function LoginPage({
               </CardHeader>
               <CardContent className="flex flex-col gap-2">
                 <Button asChild className="w-full">
-                  <Link href={active ? "/recruiter" : "/admin/platform"}>
+                  <Link href={active ? planLink(plan ? "/recruiter/billing" : "/recruiter", plan) : "/admin/platform"}>
                     {active
                       ? "Continue to your organisation"
                       : "Open the platform"}
@@ -64,7 +67,7 @@ export default async function LoginPage({
               </CardContent>
             </Card>
           ) : (
-            <LoginForm />
+            <LoginForm plan={plan} />
           )}
         </div>
       </main>

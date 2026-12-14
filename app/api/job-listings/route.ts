@@ -135,6 +135,9 @@ export const POST = withDbContextScope(async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
+    if (active.tenant.isTrial && body?.isActive === true) {
+      return NextResponse.json({ error: "Trial listings cannot be published." }, { status: 403 });
+    }
     const validation = jobSchema.safeParse(body);
     if (!validation.success) {
       return NextResponse.json(
@@ -165,10 +168,10 @@ export const POST = withDbContextScope(async function POST(req: NextRequest) {
     const job = await prisma.job.create({
       data: {
         ...rest,
-        isActive: body.isActive !== false,
+        isActive: !active.tenant.isTrial && body.isActive !== false,
         description,
         slug,
-        publishedAt: publishedAt ? new Date(publishedAt) : undefined,
+        publishedAt: !active.tenant.isTrial && publishedAt ? new Date(publishedAt) : undefined,
         expiresAt: expiresAt ? new Date(expiresAt) : undefined,
         tenantId: active.tenant.id,
         createdById: currentUser.id,

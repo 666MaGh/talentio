@@ -75,6 +75,8 @@ type Props = {
   conditions?: Condition[];
   /** False for the demo organisation, whose listings cannot be applied to. */
   applicationsOpen?: boolean;
+  previewHref?: string;
+  previewAction?: React.ReactNode;
 };
 
 type SubmissionState =
@@ -118,7 +120,7 @@ function isAcceptedDocument(file: File | null): boolean {
   );
 }
 
-export default function ApplyForm({ job, supportEmail, companyName, companySlug, companyLogo, companyDescription, requirements = [], conditions = [], applicationsOpen = true }: Props) {
+export default function ApplyForm({ job, supportEmail, companyName, companySlug, companyLogo, companyDescription, requirements = [], conditions = [], applicationsOpen = true, previewHref, previewAction }: Props) {
   const hasConditions = conditions.length > 0;
   const hasQuestions = (job?.screeningQuestions?.length ?? 0) > 0 || hasConditions;
 
@@ -248,6 +250,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companySlug,
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (previewHref) return;
     setState({ status: "loading" });
 
     let details: Details;
@@ -321,11 +324,19 @@ export default function ApplyForm({ job, supportEmail, companyName, companySlug,
   return (
     <div className="flex min-h-[89vh] flex-col bg-background">
       <main className="flex-1">
+        {previewHref && (
+          <div className="border-b border-border bg-muted text-sm">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
+              <p><strong>Private preview.</strong> Applicants cannot access this page or submit this form.</p>
+              {previewAction}
+            </div>
+          </div>
+        )}
         {job && (
           <header className="border-b border-border bg-muted/50">
             <div className="mx-auto max-w-6xl px-5 pb-9 pt-5 sm:px-8 sm:pb-12">
-              <Link href={`/t/${companySlug}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground hover:underline">
-                <ArrowLeftIcon aria-hidden /> All open roles
+              <Link href={previewHref ?? `/t/${companySlug}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground hover:underline">
+                <ArrowLeftIcon aria-hidden /> {previewHref ? "Back to listing" : "All open roles"}
               </Link>
               <div className="mt-8 flex items-center gap-3 text-base font-medium">
                 {companyLogo && <Image src={companyLogo} alt="" width={48} height={48} unoptimized className="size-12 object-contain" />}
@@ -661,7 +672,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companySlug,
                       type="submit"
                       disabled={
                         state.status === "loading" ||
-                        (!hasQuestions && (!consentPrivacy || !consentTerms))
+                        (!hasQuestions && (Boolean(previewHref) || !consentPrivacy || !consentTerms))
                       }
                       className="w-full"
                     >
@@ -858,6 +869,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companySlug,
                         className="flex-1"
                         disabled={
                           state.status === "loading" ||
+                          Boolean(previewHref) ||
                           !consentPrivacy ||
                           !consentTerms ||
                           !allAnswered

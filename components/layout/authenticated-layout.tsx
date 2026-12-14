@@ -1,3 +1,4 @@
+import { isDemoAccountEmail } from "@/lib/demo-account";
 import AppSidebar from "@/components/app-sidebar";
 import AppSectionTitle from "@/components/layout/app-section-title";
 import SiteFooter from "@/components/site-footer";
@@ -71,6 +72,8 @@ export default async function AuthenticatedLayout({
           tenantName={active.tenant.name}
           tenantSlug={active.tenant.slug}
           todoCount={todoCount}
+          demo={isDemoAccountEmail(session.user.email)}
+          trial={active.tenant.isTrial}
         />
         {/* A div rather than SidebarInset: the pages render their own <main>. */}
         <div className="relative flex min-w-0 flex-1 flex-col bg-background">
@@ -86,6 +89,11 @@ export default async function AuthenticatedLayout({
               <ThemeToggle />
             </div>
           </header>
+          {active.tenant.isTrial && (
+            <p className="border-b border-border bg-muted/50 px-4 py-2 text-sm text-muted-foreground">
+              <strong className="text-foreground">Trial workspace.</strong> Create and preview listings privately. Publishing and AI features require an active plan.
+            </p>
+          )}
           {children}
         </div>
       </SidebarProvider>

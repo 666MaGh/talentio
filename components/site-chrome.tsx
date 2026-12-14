@@ -25,7 +25,7 @@ export default function SiteChrome({
     <div className="flex min-h-svh flex-col">
       {header}
       {children}
-      {footer}
+      {pathname !== "/" && footer}
     </div>
   );
 }

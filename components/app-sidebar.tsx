@@ -4,6 +4,8 @@ import {
   ArrowLineLeftIcon,
   ArrowLineRightIcon,
   FingerprintIcon,
+  HouseIcon,
+  PlusIcon,
   ListChecksIcon,
   SignOutIcon,
   type Icon as PhosphorIcon,
@@ -50,6 +52,8 @@ export default function AppSidebar({
   tenantName,
   tenantSlug,
   todoCount = 0,
+  demo = false,
+  trial = false,
 }: {
   email?: string | null;
   role?: string | null;
@@ -58,6 +62,8 @@ export default function AppSidebar({
   tenantSlug: string;
   /** Open to-dos for this person, shown on the To-do item. */
   todoCount?: number;
+  demo?: boolean;
+  trial?: boolean;
 }) {
   const pathname = usePathname() ?? "";
   const isAdmin = role === "ADMIN";
@@ -71,12 +77,17 @@ export default function AppSidebar({
   const visible = APP_NAV.filter(
     (item) =>
       item.inSidebar !== false &&
+      !(demo && item.href === "/recruiter/billing") &&
       (!item.adminOnly || isAdmin) &&
       (!item.superAdminOnly || isSuperAdmin),
   );
   const workLinks: SidebarLink[] = [
     ...visible.map((item) => ({ ...item, badge: counts[item.href] })),
-    { label: "Public page", href: `/t/${tenantSlug}`, icon: ListChecksIcon },
+    ...(!trial ? [{ label: "Public page", href: `/t/${tenantSlug}`, icon: ListChecksIcon }] : []),
+    ...(demo ? [
+      { label: "Create your own workspace", href: "/signup", icon: PlusIcon },
+      { label: "Back to Talentio", href: "/", icon: HouseIcon },
+    ] : []),
   ];
 
   function renderLink({ label, href, icon: Icon, badge }: SidebarLink) {
@@ -110,7 +121,7 @@ export default function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild size="lg">
-              <Link href="/dashboard">
+              <Link href={demo ? "/" : "/dashboard"} aria-label={demo ? "Talentio home" : "Dashboard"} onClick={() => setOpenMobile(false)}>
                 <span className="grid min-w-0 flex-1 gap-1.5 text-left leading-tight">
                   <BrandLogo className="h-5! w-auto! justify-self-start" />
                   {tenantName && (
@@ -160,7 +171,7 @@ export default function AppSidebar({
                 <DropdownMenuItem asChild>
                   <Link href="/recruiter/account" onClick={() => setOpenMobile(false)}>
                     <FingerprintIcon />
-                    Account & passkeys
+                    {demo ? "Account" : "Account & passkeys"}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem

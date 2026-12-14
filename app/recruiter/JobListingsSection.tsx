@@ -2,6 +2,7 @@
 
 import DuplicateListing from "./DuplicateListing";
 import ListingArchive from "./ListingArchive";
+import type { PublicationAccess } from "./publication-access";
 import ListingPublication from "./ListingPublication";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -78,6 +79,8 @@ type Props = {
   q: string;
   status: "all" | "active" | "inactive" | "archived";
   tenantSlug: string;
+  trial: boolean;
+  publicationAccess: PublicationAccess;
 };
 
 type EditState = {
@@ -127,7 +130,7 @@ function toRequirementPayload(requirements: RequirementDraft[]) {
     }));
 }
 
-export default function JobListingsSection({ listings, total, page, totalPages, q, status, tenantSlug, editId, creating = false }: Props) {
+export default function JobListingsSection({ listings, total, page, totalPages, q, status, tenantSlug, editId, creating = false, trial, publicationAccess }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const overviewHref = editId ? `/recruiter/jobs/${editId}/overview` : undefined;
@@ -489,7 +492,7 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
       {creating && (
         <Card className="mb-4 w-full [--padding:1.5rem] [--outer-radius:2rem]">
           <CardHeader>
-            <CardDescription>Save the listing, then publish it when it’s ready.</CardDescription>
+            <CardDescription>{trial ? "Save a draft to preview it privately." : "Save the listing, then publish it when it’s ready."}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreate} className="flex flex-col gap-4">
@@ -527,6 +530,7 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                   <Input
                     id="jl-published"
                     name="publishedAt"
+                    disabled={trial}
                     type="date"
                    
                   />
@@ -557,7 +561,7 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                     type="button"
                     variant="outline"
                     className="gap-1"
-                    disabled={isGenerating}
+                    disabled={trial || isGenerating}
                     onClick={async () => {
                       const titleEl = document.getElementById("jl-title") as HTMLInputElement;
                       const next = await generateDescription(
@@ -735,6 +739,7 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                           <Input
                             id={`edit-published-${listing.id}`}
                             name="edit-publishedAt"
+                            disabled={trial}
                             type="date"
                             defaultValue={editState.publishedAt ? editState.publishedAt.split("T")[0] : ""}
                            
@@ -768,7 +773,7 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                             type="button"
                             variant="outline"
                             className="gap-1"
-                            disabled={isGenerating}
+                            disabled={trial || isGenerating}
                             onClick={async () => {
                               const next = await generateDescription(
                                 editState.title,
@@ -1105,6 +1110,7 @@ export default function JobListingsSection({ listings, total, page, totalPages, 
                             <ListingPublication
                               id={listing.id}
                               published={listing.isActive}
+                              access={publicationAccess}
                             />
                           )}
                           <ListingArchive

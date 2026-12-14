@@ -30,11 +30,13 @@ export type AggregateTenant = {
 }
 
 export type TenantAvgAggregateOutputType = {
+  billingSyncVersion: number | null
   llmMultiplier: number | null
   llmCapMicroUsd: number | null
 }
 
 export type TenantSumAggregateOutputType = {
+  billingSyncVersion: number | null
   llmMultiplier: number | null
   llmCapMicroUsd: bigint | null
 }
@@ -43,6 +45,17 @@ export type TenantMinAggregateOutputType = {
   id: string | null
   name: string | null
   slug: string | null
+  isTrial: boolean | null
+  stripeCustomerId: string | null
+  stripeSubscriptionId: string | null
+  billingStatus: string | null
+  billingPlan: string | null
+  billingPeriodEnd: Date | null
+  billingSyncVersion: number | null
+  billingCheckoutAttempt: string | null
+  billingCheckoutSessionId: string | null
+  billingCheckoutPlan: string | null
+  billingCheckoutJobId: string | null
   logoUrl: string | null
   primaryColor: string | null
   companyDescription: string | null
@@ -59,6 +72,17 @@ export type TenantMaxAggregateOutputType = {
   id: string | null
   name: string | null
   slug: string | null
+  isTrial: boolean | null
+  stripeCustomerId: string | null
+  stripeSubscriptionId: string | null
+  billingStatus: string | null
+  billingPlan: string | null
+  billingPeriodEnd: Date | null
+  billingSyncVersion: number | null
+  billingCheckoutAttempt: string | null
+  billingCheckoutSessionId: string | null
+  billingCheckoutPlan: string | null
+  billingCheckoutJobId: string | null
   logoUrl: string | null
   primaryColor: string | null
   companyDescription: string | null
@@ -75,6 +99,17 @@ export type TenantCountAggregateOutputType = {
   id: number
   name: number
   slug: number
+  isTrial: number
+  stripeCustomerId: number
+  stripeSubscriptionId: number
+  billingStatus: number
+  billingPlan: number
+  billingPeriodEnd: number
+  billingSyncVersion: number
+  billingCheckoutAttempt: number
+  billingCheckoutSessionId: number
+  billingCheckoutPlan: number
+  billingCheckoutJobId: number
   logoUrl: number
   primaryColor: number
   companyDescription: number
@@ -90,11 +125,13 @@ export type TenantCountAggregateOutputType = {
 
 
 export type TenantAvgAggregateInputType = {
+  billingSyncVersion?: true
   llmMultiplier?: true
   llmCapMicroUsd?: true
 }
 
 export type TenantSumAggregateInputType = {
+  billingSyncVersion?: true
   llmMultiplier?: true
   llmCapMicroUsd?: true
 }
@@ -103,6 +140,17 @@ export type TenantMinAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  isTrial?: true
+  stripeCustomerId?: true
+  stripeSubscriptionId?: true
+  billingStatus?: true
+  billingPlan?: true
+  billingPeriodEnd?: true
+  billingSyncVersion?: true
+  billingCheckoutAttempt?: true
+  billingCheckoutSessionId?: true
+  billingCheckoutPlan?: true
+  billingCheckoutJobId?: true
   logoUrl?: true
   primaryColor?: true
   companyDescription?: true
@@ -119,6 +167,17 @@ export type TenantMaxAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  isTrial?: true
+  stripeCustomerId?: true
+  stripeSubscriptionId?: true
+  billingStatus?: true
+  billingPlan?: true
+  billingPeriodEnd?: true
+  billingSyncVersion?: true
+  billingCheckoutAttempt?: true
+  billingCheckoutSessionId?: true
+  billingCheckoutPlan?: true
+  billingCheckoutJobId?: true
   logoUrl?: true
   primaryColor?: true
   companyDescription?: true
@@ -135,6 +194,17 @@ export type TenantCountAggregateInputType = {
   id?: true
   name?: true
   slug?: true
+  isTrial?: true
+  stripeCustomerId?: true
+  stripeSubscriptionId?: true
+  billingStatus?: true
+  billingPlan?: true
+  billingPeriodEnd?: true
+  billingSyncVersion?: true
+  billingCheckoutAttempt?: true
+  billingCheckoutSessionId?: true
+  billingCheckoutPlan?: true
+  billingCheckoutJobId?: true
   logoUrl?: true
   primaryColor?: true
   companyDescription?: true
@@ -238,6 +308,17 @@ export type TenantGroupByOutputType = {
   id: string
   name: string
   slug: string
+  isTrial: boolean
+  stripeCustomerId: string | null
+  stripeSubscriptionId: string | null
+  billingStatus: string | null
+  billingPlan: string | null
+  billingPeriodEnd: Date | null
+  billingSyncVersion: number
+  billingCheckoutAttempt: string | null
+  billingCheckoutSessionId: string | null
+  billingCheckoutPlan: string | null
+  billingCheckoutJobId: string | null
   logoUrl: string | null
   primaryColor: string | null
   companyDescription: string | null
@@ -277,6 +358,17 @@ export type TenantWhereInput = {
   id?: Prisma.StringFilter<"Tenant"> | string
   name?: Prisma.StringFilter<"Tenant"> | string
   slug?: Prisma.StringFilter<"Tenant"> | string
+  isTrial?: Prisma.BoolFilter<"Tenant"> | boolean
+  stripeCustomerId?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  stripeSubscriptionId?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingStatus?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingPlan?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingPeriodEnd?: Prisma.DateTimeNullableFilter<"Tenant"> | Date | string | null
+  billingSyncVersion?: Prisma.IntFilter<"Tenant"> | number
+  billingCheckoutAttempt?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingCheckoutSessionId?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingCheckoutPlan?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingCheckoutJobId?: Prisma.StringNullableFilter<"Tenant"> | string | null
   logoUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   primaryColor?: Prisma.StringNullableFilter<"Tenant"> | string | null
   companyDescription?: Prisma.StringNullableFilter<"Tenant"> | string | null
@@ -300,6 +392,17 @@ export type TenantOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripeSubscriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingPlan?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingPeriodEnd?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingSyncVersion?: Prisma.SortOrder
+  billingCheckoutAttempt?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingCheckoutSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingCheckoutPlan?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingCheckoutJobId?: Prisma.SortOrderInput | Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   primaryColor?: Prisma.SortOrderInput | Prisma.SortOrder
   companyDescription?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -322,10 +425,21 @@ export type TenantOrderByWithRelationInput = {
 export type TenantWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   slug?: string
+  stripeCustomerId?: string
+  stripeSubscriptionId?: string
   AND?: Prisma.TenantWhereInput | Prisma.TenantWhereInput[]
   OR?: Prisma.TenantWhereInput[]
   NOT?: Prisma.TenantWhereInput | Prisma.TenantWhereInput[]
   name?: Prisma.StringFilter<"Tenant"> | string
+  isTrial?: Prisma.BoolFilter<"Tenant"> | boolean
+  billingStatus?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingPlan?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingPeriodEnd?: Prisma.DateTimeNullableFilter<"Tenant"> | Date | string | null
+  billingSyncVersion?: Prisma.IntFilter<"Tenant"> | number
+  billingCheckoutAttempt?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingCheckoutSessionId?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingCheckoutPlan?: Prisma.StringNullableFilter<"Tenant"> | string | null
+  billingCheckoutJobId?: Prisma.StringNullableFilter<"Tenant"> | string | null
   logoUrl?: Prisma.StringNullableFilter<"Tenant"> | string | null
   primaryColor?: Prisma.StringNullableFilter<"Tenant"> | string | null
   companyDescription?: Prisma.StringNullableFilter<"Tenant"> | string | null
@@ -343,12 +457,23 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   evaluations?: Prisma.EvaluationListRelationFilter
   settings?: Prisma.SettingListRelationFilter
   emailTemplates?: Prisma.EmailTemplateListRelationFilter
-}, "id" | "slug">
+}, "id" | "slug" | "stripeCustomerId" | "stripeSubscriptionId">
 
 export type TenantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrderInput | Prisma.SortOrder
+  stripeSubscriptionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingPlan?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingPeriodEnd?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingSyncVersion?: Prisma.SortOrder
+  billingCheckoutAttempt?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingCheckoutSessionId?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingCheckoutPlan?: Prisma.SortOrderInput | Prisma.SortOrder
+  billingCheckoutJobId?: Prisma.SortOrderInput | Prisma.SortOrder
   logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   primaryColor?: Prisma.SortOrderInput | Prisma.SortOrder
   companyDescription?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -373,6 +498,17 @@ export type TenantScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Tenant"> | string
   name?: Prisma.StringWithAggregatesFilter<"Tenant"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Tenant"> | string
+  isTrial?: Prisma.BoolWithAggregatesFilter<"Tenant"> | boolean
+  stripeCustomerId?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  stripeSubscriptionId?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  billingStatus?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  billingPlan?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  billingPeriodEnd?: Prisma.DateTimeNullableWithAggregatesFilter<"Tenant"> | Date | string | null
+  billingSyncVersion?: Prisma.IntWithAggregatesFilter<"Tenant"> | number
+  billingCheckoutAttempt?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  billingCheckoutSessionId?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  billingCheckoutPlan?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
+  billingCheckoutJobId?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   logoUrl?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   primaryColor?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
   companyDescription?: Prisma.StringNullableWithAggregatesFilter<"Tenant"> | string | null
@@ -389,6 +525,17 @@ export type TenantCreateInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -412,6 +559,17 @@ export type TenantUncheckedCreateInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -435,6 +593,17 @@ export type TenantUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -458,6 +627,17 @@ export type TenantUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -481,6 +661,17 @@ export type TenantCreateManyInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -497,6 +688,17 @@ export type TenantUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -513,6 +715,17 @@ export type TenantUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -529,6 +742,17 @@ export type TenantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrder
+  stripeSubscriptionId?: Prisma.SortOrder
+  billingStatus?: Prisma.SortOrder
+  billingPlan?: Prisma.SortOrder
+  billingPeriodEnd?: Prisma.SortOrder
+  billingSyncVersion?: Prisma.SortOrder
+  billingCheckoutAttempt?: Prisma.SortOrder
+  billingCheckoutSessionId?: Prisma.SortOrder
+  billingCheckoutPlan?: Prisma.SortOrder
+  billingCheckoutJobId?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   primaryColor?: Prisma.SortOrder
   companyDescription?: Prisma.SortOrder
@@ -542,6 +766,7 @@ export type TenantCountOrderByAggregateInput = {
 }
 
 export type TenantAvgOrderByAggregateInput = {
+  billingSyncVersion?: Prisma.SortOrder
   llmMultiplier?: Prisma.SortOrder
   llmCapMicroUsd?: Prisma.SortOrder
 }
@@ -550,6 +775,17 @@ export type TenantMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrder
+  stripeSubscriptionId?: Prisma.SortOrder
+  billingStatus?: Prisma.SortOrder
+  billingPlan?: Prisma.SortOrder
+  billingPeriodEnd?: Prisma.SortOrder
+  billingSyncVersion?: Prisma.SortOrder
+  billingCheckoutAttempt?: Prisma.SortOrder
+  billingCheckoutSessionId?: Prisma.SortOrder
+  billingCheckoutPlan?: Prisma.SortOrder
+  billingCheckoutJobId?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   primaryColor?: Prisma.SortOrder
   companyDescription?: Prisma.SortOrder
@@ -566,6 +802,17 @@ export type TenantMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
+  isTrial?: Prisma.SortOrder
+  stripeCustomerId?: Prisma.SortOrder
+  stripeSubscriptionId?: Prisma.SortOrder
+  billingStatus?: Prisma.SortOrder
+  billingPlan?: Prisma.SortOrder
+  billingPeriodEnd?: Prisma.SortOrder
+  billingSyncVersion?: Prisma.SortOrder
+  billingCheckoutAttempt?: Prisma.SortOrder
+  billingCheckoutSessionId?: Prisma.SortOrder
+  billingCheckoutPlan?: Prisma.SortOrder
+  billingCheckoutJobId?: Prisma.SortOrder
   logoUrl?: Prisma.SortOrder
   primaryColor?: Prisma.SortOrder
   companyDescription?: Prisma.SortOrder
@@ -579,6 +826,7 @@ export type TenantMinOrderByAggregateInput = {
 }
 
 export type TenantSumOrderByAggregateInput = {
+  billingSyncVersion?: Prisma.SortOrder
   llmMultiplier?: Prisma.SortOrder
   llmCapMicroUsd?: Prisma.SortOrder
 }
@@ -592,8 +840,24 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type NullableFloatFieldUpdateOperationsInput = {
@@ -718,6 +982,17 @@ export type TenantCreateWithoutLlmUsageInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -740,6 +1015,17 @@ export type TenantUncheckedCreateWithoutLlmUsageInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -778,6 +1064,17 @@ export type TenantUpdateWithoutLlmUsageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -800,6 +1097,17 @@ export type TenantUncheckedUpdateWithoutLlmUsageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -822,6 +1130,17 @@ export type TenantCreateWithoutMembershipsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -844,6 +1163,17 @@ export type TenantUncheckedCreateWithoutMembershipsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -882,6 +1212,17 @@ export type TenantUpdateWithoutMembershipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -904,6 +1245,17 @@ export type TenantUncheckedUpdateWithoutMembershipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -926,6 +1278,17 @@ export type TenantCreateWithoutJobsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -948,6 +1311,17 @@ export type TenantUncheckedCreateWithoutJobsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -986,6 +1360,17 @@ export type TenantUpdateWithoutJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1008,6 +1393,17 @@ export type TenantUncheckedUpdateWithoutJobsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1030,6 +1426,17 @@ export type TenantCreateWithoutApplicationsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -1052,6 +1459,17 @@ export type TenantUncheckedCreateWithoutApplicationsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -1090,6 +1508,17 @@ export type TenantUpdateWithoutApplicationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1112,6 +1541,17 @@ export type TenantUncheckedUpdateWithoutApplicationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1134,6 +1574,17 @@ export type TenantCreateWithoutEvaluationsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -1156,6 +1607,17 @@ export type TenantUncheckedCreateWithoutEvaluationsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -1194,6 +1656,17 @@ export type TenantUpdateWithoutEvaluationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1216,6 +1689,17 @@ export type TenantUncheckedUpdateWithoutEvaluationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1238,6 +1722,17 @@ export type TenantCreateWithoutSettingsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -1260,6 +1755,17 @@ export type TenantUncheckedCreateWithoutSettingsInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -1298,6 +1804,17 @@ export type TenantUpdateWithoutSettingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1320,6 +1837,17 @@ export type TenantUncheckedUpdateWithoutSettingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1342,6 +1870,17 @@ export type TenantCreateWithoutEmailTemplatesInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -1364,6 +1903,17 @@ export type TenantUncheckedCreateWithoutEmailTemplatesInput = {
   id?: string
   name: string
   slug: string
+  isTrial?: boolean
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  billingStatus?: string | null
+  billingPlan?: string | null
+  billingPeriodEnd?: Date | string | null
+  billingSyncVersion?: number
+  billingCheckoutAttempt?: string | null
+  billingCheckoutSessionId?: string | null
+  billingCheckoutPlan?: string | null
+  billingCheckoutJobId?: string | null
   logoUrl?: string | null
   primaryColor?: string | null
   companyDescription?: string | null
@@ -1402,6 +1952,17 @@ export type TenantUpdateWithoutEmailTemplatesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1424,6 +1985,17 @@ export type TenantUncheckedUpdateWithoutEmailTemplatesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
+  isTrial?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingStatus?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingPeriodEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  billingSyncVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  billingCheckoutAttempt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutSessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutPlan?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  billingCheckoutJobId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   primaryColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   companyDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1531,6 +2103,17 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   id?: boolean
   name?: boolean
   slug?: boolean
+  isTrial?: boolean
+  stripeCustomerId?: boolean
+  stripeSubscriptionId?: boolean
+  billingStatus?: boolean
+  billingPlan?: boolean
+  billingPeriodEnd?: boolean
+  billingSyncVersion?: boolean
+  billingCheckoutAttempt?: boolean
+  billingCheckoutSessionId?: boolean
+  billingCheckoutPlan?: boolean
+  billingCheckoutJobId?: boolean
   logoUrl?: boolean
   primaryColor?: boolean
   companyDescription?: boolean
@@ -1555,6 +2138,17 @@ export type TenantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   name?: boolean
   slug?: boolean
+  isTrial?: boolean
+  stripeCustomerId?: boolean
+  stripeSubscriptionId?: boolean
+  billingStatus?: boolean
+  billingPlan?: boolean
+  billingPeriodEnd?: boolean
+  billingSyncVersion?: boolean
+  billingCheckoutAttempt?: boolean
+  billingCheckoutSessionId?: boolean
+  billingCheckoutPlan?: boolean
+  billingCheckoutJobId?: boolean
   logoUrl?: boolean
   primaryColor?: boolean
   companyDescription?: boolean
@@ -1571,6 +2165,17 @@ export type TenantSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   id?: boolean
   name?: boolean
   slug?: boolean
+  isTrial?: boolean
+  stripeCustomerId?: boolean
+  stripeSubscriptionId?: boolean
+  billingStatus?: boolean
+  billingPlan?: boolean
+  billingPeriodEnd?: boolean
+  billingSyncVersion?: boolean
+  billingCheckoutAttempt?: boolean
+  billingCheckoutSessionId?: boolean
+  billingCheckoutPlan?: boolean
+  billingCheckoutJobId?: boolean
   logoUrl?: boolean
   primaryColor?: boolean
   companyDescription?: boolean
@@ -1587,6 +2192,17 @@ export type TenantSelectScalar = {
   id?: boolean
   name?: boolean
   slug?: boolean
+  isTrial?: boolean
+  stripeCustomerId?: boolean
+  stripeSubscriptionId?: boolean
+  billingStatus?: boolean
+  billingPlan?: boolean
+  billingPeriodEnd?: boolean
+  billingSyncVersion?: boolean
+  billingCheckoutAttempt?: boolean
+  billingCheckoutSessionId?: boolean
+  billingCheckoutPlan?: boolean
+  billingCheckoutJobId?: boolean
   logoUrl?: boolean
   primaryColor?: boolean
   companyDescription?: boolean
@@ -1599,7 +2215,7 @@ export type TenantSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "logoUrl" | "primaryColor" | "companyDescription" | "heroHeadline" | "heroImageUrl" | "toneDescription" | "llmMultiplier" | "llmCapMicroUsd" | "createdAt" | "updatedAt", ExtArgs["result"]["tenant"]>
+export type TenantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "isTrial" | "stripeCustomerId" | "stripeSubscriptionId" | "billingStatus" | "billingPlan" | "billingPeriodEnd" | "billingSyncVersion" | "billingCheckoutAttempt" | "billingCheckoutSessionId" | "billingCheckoutPlan" | "billingCheckoutJobId" | "logoUrl" | "primaryColor" | "companyDescription" | "heroHeadline" | "heroImageUrl" | "toneDescription" | "llmMultiplier" | "llmCapMicroUsd" | "createdAt" | "updatedAt", ExtArgs["result"]["tenant"]>
 export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   llmUsage?: boolean | Prisma.Tenant$llmUsageArgs<ExtArgs>
   memberships?: boolean | Prisma.Tenant$membershipsArgs<ExtArgs>
@@ -1628,6 +2244,17 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     id: string
     name: string
     slug: string
+    isTrial: boolean
+    stripeCustomerId: string | null
+    stripeSubscriptionId: string | null
+    billingStatus: string | null
+    billingPlan: string | null
+    billingPeriodEnd: Date | null
+    billingSyncVersion: number
+    billingCheckoutAttempt: string | null
+    billingCheckoutSessionId: string | null
+    billingCheckoutPlan: string | null
+    billingCheckoutJobId: string | null
     /**
      * Public logo URL, shown on the tenant's job pages.
      */
@@ -2097,6 +2724,17 @@ export interface TenantFieldRefs {
   readonly id: Prisma.FieldRef<"Tenant", 'String'>
   readonly name: Prisma.FieldRef<"Tenant", 'String'>
   readonly slug: Prisma.FieldRef<"Tenant", 'String'>
+  readonly isTrial: Prisma.FieldRef<"Tenant", 'Boolean'>
+  readonly stripeCustomerId: Prisma.FieldRef<"Tenant", 'String'>
+  readonly stripeSubscriptionId: Prisma.FieldRef<"Tenant", 'String'>
+  readonly billingStatus: Prisma.FieldRef<"Tenant", 'String'>
+  readonly billingPlan: Prisma.FieldRef<"Tenant", 'String'>
+  readonly billingPeriodEnd: Prisma.FieldRef<"Tenant", 'DateTime'>
+  readonly billingSyncVersion: Prisma.FieldRef<"Tenant", 'Int'>
+  readonly billingCheckoutAttempt: Prisma.FieldRef<"Tenant", 'String'>
+  readonly billingCheckoutSessionId: Prisma.FieldRef<"Tenant", 'String'>
+  readonly billingCheckoutPlan: Prisma.FieldRef<"Tenant", 'String'>
+  readonly billingCheckoutJobId: Prisma.FieldRef<"Tenant", 'String'>
   readonly logoUrl: Prisma.FieldRef<"Tenant", 'String'>
   readonly primaryColor: Prisma.FieldRef<"Tenant", 'String'>
   readonly companyDescription: Prisma.FieldRef<"Tenant", 'String'>

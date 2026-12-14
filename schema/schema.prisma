@@ -15,6 +15,17 @@ model Tenant {
   id           String   @id @default(cuid())
   name         String
   slug         String   @unique
+  isTrial      Boolean  @default(false)
+  stripeCustomerId       String?  @unique
+  stripeSubscriptionId   String?  @unique
+  billingStatus          String?
+  billingPlan            String?
+  billingPeriodEnd       DateTime?
+  billingSyncVersion     Int      @default(0)
+  billingCheckoutAttempt String?
+  billingCheckoutSessionId String?
+  billingCheckoutPlan    String?
+  billingCheckoutJobId   String?
   /// Public logo URL, shown on the tenant's job pages.
   logoUrl      String?
   /// Brand colour as a hex string, e.g. "#2563eb". Null means the default.

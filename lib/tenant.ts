@@ -1,3 +1,4 @@
+import { hasPublishingAccess, subscriptionAccessSelect } from "@/lib/subscription-access";
 import { cookies } from "next/headers";
 import { auth } from "@/lib/auth";
 import { updateDbContext } from "@/lib/db-context";
@@ -25,6 +26,7 @@ export interface ActiveTenant {
     id: string;
     name: string;
     slug: string;
+    isTrial: boolean;
     logoUrl: string | null;
     primaryColor: string | null;
     companyDescription: string | null;
@@ -90,7 +92,7 @@ export async function getActiveTenant(): Promise<ActiveTenant | null> {
       id: true,
       role: true,
       tenant: {
-        select: { id: true, name: true, slug: true, logoUrl: true, primaryColor: true, companyDescription: true, heroHeadline: true, toneDescription: true },
+        select: { id: true, name: true, slug: true, logoUrl: true, primaryColor: true, companyDescription: true, heroHeadline: true, toneDescription: true, ...subscriptionAccessSelect },
       },
     },
   });
@@ -102,7 +104,7 @@ export async function getActiveTenant(): Promise<ActiveTenant | null> {
     memberships.find((m) => m.tenant.id === requested) ?? memberships[0];
   updateDbContext({ tenantId: chosen.tenant.id });
 
-  return { tenant: chosen.tenant, membership: { id: chosen.id, role: chosen.role } };
+  return { tenant: { ...chosen.tenant, isTrial: !hasPublishingAccess(chosen.tenant) }, membership: { id: chosen.id, role: chosen.role } };
 }
 
 /** Like getActiveTenant but throws when there is none. For routes and pages. */

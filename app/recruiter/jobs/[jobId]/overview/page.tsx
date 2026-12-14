@@ -1,3 +1,4 @@
+import { publicationAccess } from "@/app/recruiter/publication-access";
 import { withDbContextScope } from "@/lib/db-context";
 import DuplicateListing from "@/app/recruiter/DuplicateListing";
 import ListingArchive from "@/app/recruiter/ListingArchive";
@@ -144,8 +145,11 @@ export default withDbContextScope(async function JobOverviewPage({
                 <Link href={`/recruiter?edit=${encodeURIComponent(job.id)}`}>Edit listing</Link>
               </Button>
               {!job.archivedAt && (
-                <ListingPublication id={job.id} published={job.isActive} />
+                <ListingPublication id={job.id} published={job.isActive} access={publicationAccess(active, session.user.email)} />
               )}
+              <Button asChild variant="outline">
+                <Link href={`/recruiter/jobs/${job.id}/preview`}>Preview listing</Link>
+              </Button>
               <ListingArchive id={job.id} archived={Boolean(job.archivedAt)} />
               <DuplicateListing id={job.id} title={job.title} withLabel />
               <Button asChild variant="outline">

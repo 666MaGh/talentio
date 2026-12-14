@@ -1,9 +1,11 @@
+import { CandidateReviewDemo } from "@/components/candidate-review-demo";
+import { ReadingPanel } from "@/components/hero-reading-panel";
+import SiteFooter from "@/components/site-footer";
 import { HiringShowcase } from "@/components/hiring-showcase";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DEMO_TENANT_SLUG } from "@/lib/demo";
-import { scoreColors } from "@/lib/scoring";
-import { stageToneClass } from "@/lib/stages";
+import { BILLING_PLANS, planLink, type BillingPlan } from "@/lib/billing-plans";
 import { prisma } from "@/lib/prisma";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -41,17 +43,17 @@ const INCLUDED = [
   },
 ];
 
-const PLANS = [
+const PLANS: { key: BillingPlan; name: string; body: string; badge?: string }[] = [
   {
-    name: "12-month plan",
-    price: "$9",
-    body: "With a 12-month commitment. You save $32.40 a year.",
-    badge: "Best value · Save 23%",
+    key: "annual",
+    name: "Annual plan",
+    body: "Billed in full today and every year. Equivalent to $9 per month.",
+    badge: "Save 23%",
   },
   {
-    name: "Month to month",
-    price: "$11.70",
-    body: "Pay one month at a time.",
+    key: "monthly",
+    name: "Monthly plan",
+    body: "Billed today and every month.",
   },
 ];
 
@@ -65,79 +67,6 @@ const TOP_UPS = [
     badge: "Best value",
   },
 ];
-
-function ReadingPanel({ demoAvailable }: { demoAvailable: boolean }) {
-  const colors = scoreColors(92);
-
-  return (
-    <article className="flex min-w-0 flex-col box overflow-hidden border border-border/50 bg-card">
-      <div className="flex items-start justify-between gap-3 px-5 py-4">
-        <div className="min-w-0">
-          <p className="block truncate text-lg font-semibold tracking-tight">
-            Anna Lindberg
-          </p>
-          <p className="measured mt-1 truncate text-sm text-muted-foreground">
-            Senior Frontend Developer
-          </p>
-        </div>
-        <Badge variant="outline" className={`shrink-0 ${stageToneClass("NEW")}`}>
-          New
-        </Badge>
-      </div>
-
-      <div className="px-5 py-4" style={{ backgroundColor: colors.tint }}>
-        <div className="flex items-end gap-3">
-          <span
-            className="measured text-5xl leading-none font-normal tracking-tight"
-            style={{ color: colors.text }}
-          >
-            92
-          </span>
-          <span className="measured pb-1 text-sm text-muted-foreground">
-            of 100, strong match
-          </span>
-        </div>
-      </div>
-
-      <div className="bg-muted/60 px-5 py-3">
-        <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-          Seven years building React applications, including two design systems
-          used by several product teams. Strong accessibility background.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-px bg-border/50">
-        <div className="bg-card px-5 py-3">
-          <p className="measured text-xs font-medium uppercase tracking-wide text-muted-foreground">strengths</p>
-          <ul className="mt-1.5 flex flex-col gap-1">
-            <li className="text-sm text-muted-foreground">
-              <span className="text-ok">+</span> 7 years of React in production
-            </li>
-            <li className="text-sm text-muted-foreground">
-              <span className="text-ok">+</span> Built a design system
-            </li>
-          </ul>
-        </div>
-        <div className="bg-card px-5 py-3">
-          <p className="measured text-xs font-medium uppercase tracking-wide text-muted-foreground">gaps</p>
-          <ul className="mt-1.5 flex flex-col gap-1">
-            <li className="text-sm text-muted-foreground">
-              No gaps identified
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      {demoAvailable && (
-        <div className="border-t border-border/50 px-5 py-3">
-          <Link href="/demo?view=candidate" className="text-sm font-medium underline underline-offset-4 hover:text-primary">
-            Explore this candidate
-          </Link>
-        </div>
-      )}
-    </article>
-  );
-}
 
 const TRAIL = [
   {
@@ -170,6 +99,7 @@ export default async function Home() {
   });
 
   return (
+    <>
     <main>
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
@@ -194,6 +124,7 @@ export default async function Home() {
                 Pricing
               </a>
             </div>
+            <p className="mt-3 text-sm text-muted-foreground">Draft and preview your first job for free. No credit card required.</p>
             {demo && (
               <p className="mt-6 text-xs text-muted-foreground">
                 Or read a live example at{" "}
@@ -218,10 +149,11 @@ export default async function Home() {
               See which applicants meet your requirements — and why.
             </h2>
             <p className="mt-5 max-w-[42ch] text-[1.0625rem] leading-relaxed text-muted-foreground">
-              Set your hiring criteria, collect applications and review the evidence behind each match.
+              See what supports a match, spot what’s missing and decide who moves forward.
             </p>
           </div>
           <HiringShowcase />
+          <CandidateReviewDemo demoAvailable={Boolean(demo)} />
         </div>
       </section>
 
@@ -301,13 +233,16 @@ export default async function Home() {
                 </div>
                 <p className="mt-3">
                   <span className="measured text-4xl tracking-tight">
-                    {plan.price}
+                    {new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 }).format(BILLING_PLANS[plan.key].amount / 100)}
                   </span>
-                  <span className="text-sm text-muted-foreground"> / month</span>
+                  <span className="text-sm text-muted-foreground"> / {BILLING_PLANS[plan.key].interval}</span>
                 </p>
                 <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                   {plan.body}
                 </p>
+                <div className="mt-4">
+                  <Button asChild variant="outline"><Link href={planLink("/signup", plan.key)}>Choose {plan.key} plan</Link></Button>
+                </div>
               </div>
             ))}
           </div>
@@ -342,25 +277,8 @@ export default async function Home() {
 
         </div>
       </section>
-
-      <section>
-        <div className="mx-auto max-w-6xl px-6 py-16 lg:py-20">
-          <h2 className="max-w-[26ch] text-[clamp(1.75rem,2.5vw+1rem,2.5rem)] font-bold">
-            Let’s move forward
-          </h2>
-          <p className="mt-4 text-[1.0625rem] leading-relaxed text-muted-foreground">
-            You’ve got a business to run.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Button asChild>
-              <Link href="/signup">Start hiring</Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/demo">Explore the demo</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
     </main>
+      <SiteFooter marketing />
+    </>
   );
 }

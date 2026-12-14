@@ -406,3 +406,35 @@
   background-repeat: no-repeat;
   background-size: 1rem 1rem;
 }
+
+@keyframes hero-candidate {
+  from {
+    opacity: 0;
+    transform: translateY(0.625rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.candidate-demo-evidence[data-revealed="false"] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-playing="true"] .candidate-demo-evidence[data-revealed="true"] {
+    animation: candidate-demo-reveal 260ms ease-out both;
+  }
+}
+
+@keyframes candidate-demo-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

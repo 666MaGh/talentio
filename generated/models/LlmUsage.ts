@@ -561,14 +561,6 @@ export type LlmUsageUncheckedUpdateManyWithoutTenantNestedInput = {
   deleteMany?: Prisma.LlmUsageScalarWhereInput | Prisma.LlmUsageScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type BigIntFieldUpdateOperationsInput = {
   set?: bigint | number
   increment?: bigint | number

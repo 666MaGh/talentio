@@ -625,10 +625,6 @@ export type JobUncheckedUpdateManyWithoutTenantNestedInput = {
   deleteMany?: Prisma.JobScalarWhereInput | Prisma.JobScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type JobCreateNestedOneWithoutRequirementsInput = {
   create?: Prisma.XOR<Prisma.JobCreateWithoutRequirementsInput, Prisma.JobUncheckedCreateWithoutRequirementsInput>
   connectOrCreate?: Prisma.JobCreateOrConnectWithoutRequirementsInput

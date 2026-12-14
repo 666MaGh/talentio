@@ -1,3 +1,4 @@
+import { isDemoAccountEmail } from "@/lib/demo-account";
 import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
 import { takeChallenge } from "@/lib/passkeys";
@@ -12,7 +13,11 @@ const FAILED = "The passkey could not be saved. Please try again.";
 
 /** POST { response, name? }: checks the new passkey and saves it. */
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const userId = (await auth())?.user?.id;
+  const user = (await auth())?.user;
+  const userId = user?.id;
+  if (isDemoAccountEmail(user?.email)) {
+    return NextResponse.json({ error: "Passkeys are unavailable for the demo account." }, { status: 403 });
+  }
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const rp = relyingParty();

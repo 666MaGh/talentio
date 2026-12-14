@@ -1,5 +1,5 @@
 import { withDbContextScope } from "@/lib/db-context";
-import { evaluateApplication, findingsToList } from "@/lib/ai";
+import { evaluateApplication, findingsToList, SubscriptionRequiredError } from "@/lib/ai";
 import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
@@ -25,6 +25,9 @@ export const POST = withDbContextScope(async function POST(
   const active = await getActiveTenant();
   if (!active) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (active.tenant.isTrial) {
+    return NextResponse.json({ error: "AI features are unavailable in trial workspaces." }, { status: 403 });
   }
 
   const isAdmin = active.membership.role === "ADMIN";
@@ -199,6 +202,9 @@ export const POST = withDbContextScope(async function POST(
 
     return NextResponse.json(evaluation);
   } catch (error) {
+    if (error instanceof SubscriptionRequiredError) {
+      return NextResponse.json({ error: error.message }, { status: 403 });
+    }
     logger.error(
       { applicationId: application.id, error },
       "API: on-demand scoring failed",
