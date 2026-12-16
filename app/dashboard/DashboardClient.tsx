@@ -174,26 +174,23 @@ export function DashboardClient({
       />
 
       {(reviewCount > 0 || replyCount > 0) && (
-        <Link
-          href="/recruiter/todo"
-          className="box flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border border-primary/40 bg-primary/5 px-4 py-3 transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="flex items-center gap-2 text-base font-medium">
-            <BellRingingIcon className="size-5 text-primary" weight="fill" />
-            {[
-              replyCount > 0 &&
-                `${replyCount} new ${replyCount === 1 ? "reply" : "replies"}`,
-              reviewCount > 0 &&
-                `${reviewCount} new ${reviewCount === 1 ? "application" : "applications"}`,
-            ]
-              .filter(Boolean)
-              .join(" and ")}{" "}
-            waiting
-          </span>
-          <span className="text-base font-medium text-primary">
-            Go to To-do →
-          </span>
-        </Link>
+        <nav aria-label="Waiting for your review" className="box flex flex-wrap items-center gap-2 border border-primary/40 bg-primary/5 p-4">
+          <BellRingingIcon className="size-5 text-primary" weight="fill" />
+          {replyCount > 0 && (
+            <Button asChild variant="outline">
+              <Link href="/recruiter/todo?kind=REPLY">
+                {replyCount} new {replyCount === 1 ? "reply" : "replies"}
+              </Link>
+            </Button>
+          )}
+          {reviewCount > 0 && (
+            <Button asChild variant="outline">
+              <Link href="/recruiter/todo?kind=REVIEW_NEW">
+                {reviewCount} new {reviewCount === 1 ? "application" : "applications"}
+              </Link>
+            </Button>
+          )}
+        </nav>
       )}
 
       {/* Key figures: one surface, five cells, divided by seams. */}

@@ -17,15 +17,17 @@ import { cn } from "@/lib/utils";
 import {
     BriefcaseIcon,
     CheckCircleIcon,
-    MapPinIcon,
+    ArrowLeftIcon,
+    ArrowDownIcon,
     SpinnerGapIcon,
     WarningCircleIcon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
+import Image from "next/image";
+import { APPLICANT_NAME_LIMIT, APPLICANT_EMAIL_LIMIT } from "@/lib/applicant-contact";
 import RequirementPills from "@/components/requirement-pills";
-import { ListChecksIcon } from "@phosphor-icons/react";
 import { AiDisclosure } from "@/components/ai-disclosure";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 type ScreeningOption = { id: string; text: string };
@@ -63,6 +65,8 @@ type Props = {
   supportEmail: string;
   /** The hiring organisation. Shown above the role so applicants see who is hiring. */
   companyName?: string;
+  companySlug: string;
+  companyLogo?: string | null;
   /** Company description, shown as "About us" on the job page. */
   companyDescription?: string | null;
   /** Requirements to display as pills below the job description. */
@@ -71,6 +75,8 @@ type Props = {
   conditions?: Condition[];
   /** False for the demo organisation, whose listings cannot be applied to. */
   applicationsOpen?: boolean;
+  previewHref?: string;
+  previewAction?: React.ReactNode;
 };
 
 type SubmissionState =
@@ -114,22 +120,7 @@ function isAcceptedDocument(file: File | null): boolean {
   );
 }
 
-function StepDot({ active, done }: { active?: boolean; done?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "size-2 rounded-full transition-colors",
-        done
-          ? "bg-primary"
-          : active
-            ? "ring-2 ring-primary ring-offset-1 bg-primary"
-            : "bg-muted-foreground/30",
-      )}
-    />
-  );
-}
-
-export default function ApplyForm({ job, supportEmail, companyName, companyDescription, requirements = [], conditions = [], applicationsOpen = true }: Props) {
+export default function ApplyForm({ job, supportEmail, companyName, companySlug, companyLogo, companyDescription, requirements = [], conditions = [], applicationsOpen = true, previewHref, previewAction }: Props) {
   const hasConditions = conditions.length > 0;
   const hasQuestions = (job?.screeningQuestions?.length ?? 0) > 0 || hasConditions;
 
@@ -160,9 +151,15 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
   const [coverLetterText, setCoverLetterText] = useState("");
   const [coverLetterFile, setCoverLetterFile] = useState<File | null>(null);
 
+  const applicationHeading = useRef<HTMLHeadingElement>(null);
+  const view = state.status === "success" ? "success" : step;
+  const previousView = useRef(view);
+  useEffect(() => {
+    if (previousView.current !== view) applicationHeading.current?.focus();
+    previousView.current = view;
+  }, [view]);
+
   const formRef = useRef<HTMLFormElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const coverLetterInputRef = useRef<HTMLInputElement>(null);
 
   function toggleOption(question: ScreeningQuestion, optionId: string) {
     setAnswers((prev) => {
@@ -188,25 +185,16 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
     const email = String(data.get("email") ?? "").trim();
     const phone = String(data.get("phone") ?? "").trim();
 
-    // If the user navigated back, the file inputs may be empty — fall back to
-    // the previously captured snapshot so they don't have to upload again.
-    const resumeFile =
-      fileInputRef.current?.files?.[0] ?? snapshot?.resume ?? null;
-    const coverLetterFileValue =
-      coverLetterMode === "file"
-        ? (coverLetterInputRef.current?.files?.[0] ??
-          coverLetterFile ??
-          snapshot?.coverLetterFile ??
-          null)
-        : null;
+    const resumeEntry = data.get("resume");
+    const resumeFile = resumeEntry instanceof File && resumeEntry.name
+      ? resumeEntry
+      : snapshot?.resume ?? null;
+    const coverLetterFileValue = coverLetterMode === "file" ? coverLetterFile : null;
     const coverLetterTextValue =
       coverLetterMode === "text" ? coverLetterText.trim() : "";
 
     if (!name || !email) {
       return { error: "Name and email are required." };
-    }
-    if (name.length > 30 || email.length > 30) {
-      return { error: "Name and email must be under 30 characters." };
     }
     if (!resumeFile || !isAcceptedDocument(resumeFile)) {
       return { error: "Please upload a PDF or DOCX CV." };
@@ -262,6 +250,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (previewHref) return;
     setState({ status: "loading" });
 
     let details: Details;
@@ -335,69 +324,76 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
   return (
     <div className="flex min-h-[89vh] flex-col bg-background">
       <main className="flex-1">
-        {/* Layout: single col mobile, 2-col desktop when job present */}
-        <div
-          className={
-            job
-              ? "mx-auto grid max-w-6xl gap-8 px-4 py-6 md:grid-cols-[1fr_400px] md:items-start md:px-6"
-              : "mx-auto flex max-w-md flex-col p-6"
-          }
-        >
-          {/* Left: job description */}
+        {previewHref && (
+          <div className="border-b border-border bg-muted text-sm">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
+              <p><strong>Private preview.</strong> Applicants cannot access this page or submit this form.</p>
+              {previewAction}
+            </div>
+          </div>
+        )}
+        {job && (
+          <header className="border-b border-border bg-muted/50">
+            <div className="mx-auto max-w-6xl px-5 pb-9 pt-5 sm:px-8 sm:pb-12">
+              <Link href={previewHref ?? `/t/${companySlug}`} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground hover:underline">
+                <ArrowLeftIcon aria-hidden /> {previewHref ? "Back to listing" : "All open roles"}
+              </Link>
+              <div className="mt-8 flex items-center gap-3 text-base font-medium">
+                {companyLogo && <Image src={companyLogo} alt="" width={48} height={48} unoptimized className="size-12 object-contain" />}
+                {companyName}
+              </div>
+              <h1 className="mt-3 max-w-[24ch] text-[clamp(2.5rem,5vw,4.75rem)] font-bold leading-[1.04] tracking-tight [overflow-wrap:anywhere]">
+                {job.title}
+              </h1>
+              <div className="mt-7 flex flex-wrap items-end justify-between gap-6">
+                <dl className="flex min-w-0 flex-wrap gap-x-10 gap-y-4 empty:hidden">
+                  {[
+                    ["Location", job.location],
+                    ["Salary range", job.salaryRange],
+                    ["Start date", job.startDate],
+                  ].map(([label, value]) => value && (
+                    <div key={label} className="min-w-0">
+                      <dt className="text-sm text-muted-foreground">{label}</dt>
+                      <dd className="mt-1 font-medium [overflow-wrap:anywhere]">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {applicationsOpen && (
+                  <Button asChild>
+                    <a href="#application">Apply for this role <ArrowDownIcon aria-hidden /></a>
+                  </Button>
+                )}
+              </div>
+            </div>
+          </header>
+        )}
+
+        <div className="mx-auto grid max-w-6xl items-start gap-10 px-5 py-8 sm:px-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:gap-16 lg:py-12">
           {job && (
-            <div>
-              <header className="mb-6 flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <BriefcaseIcon className="size-5 shrink-0 text-primary" weight="fill" />
-                  <h1 className="text-3xl font-bold tracking-tight">{job.title}</h1>
-                </div>
-                {companyName && (
-                  <p className="text-base text-muted-foreground">{companyName}</p>
-                )}
-                {(job.location || job.salaryRange || job.startDate) && (
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                    {job.location && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPinIcon className="size-4 shrink-0" />
-                        {job.location}
-                      </span>
-                    )}
-                    {job.salaryRange && <span>{job.salaryRange}</span>}
-                    {job.startDate && <span>Start: {job.startDate}</span>}
-                  </div>
-                )}
-              </header>
-
-              {companyDescription && (
-                <section className="mb-6">
-                  <h2 className="mb-2 text-xl font-semibold tracking-tight">About us</h2>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {companyDescription}
-                  </p>
-                </section>
-              )}
-
-              <div
-                className="prose dark:prose-invert max-w-none text-foreground prose-h2:text-xl prose-h2:font-semibold prose-h2:tracking-tight"
-                dangerouslySetInnerHTML={{ __html: job.description }}
-              />
-
+            <article className="min-w-0 space-y-8 [overflow-wrap:anywhere]">
+              <section>
+                <h2 className="mb-4 text-2xl font-semibold">About the role</h2>
+                <div
+                  className="prose max-w-prose leading-relaxed text-foreground dark:prose-invert prose-headings:tracking-tight prose-h2:text-xl"
+                  dangerouslySetInnerHTML={{ __html: job.description }}
+                />
+              </section>
               {requirements.length > 0 && (
-                <section className="mt-8 border-t border-border pt-6">
-                  <div className="mb-3 flex items-center gap-2">
-                    <ListChecksIcon className="size-4 shrink-0 text-primary" />
-                    <h2 className="text-xl font-semibold tracking-tight">
-                      What we are looking for
-                    </h2>
-                  </div>
+                <section className="border-t border-border pt-6">
+                  <h2 className="mb-4 text-2xl font-semibold">What we’re looking for</h2>
                   <RequirementPills requirements={requirements} />
                 </section>
               )}
-            </div>
+              {companyDescription && (
+                <section className="border-t border-border pt-6">
+                  <h2 className="mb-3 text-2xl font-semibold">About {companyName}</h2>
+                  <p className="max-w-prose whitespace-pre-line leading-relaxed">{companyDescription}</p>
+                </section>
+              )}
+            </article>
           )}
 
-          {/* Right: form */}
-          <div className="md:sticky md:top-20">
+          <div id="application" tabIndex={-1} aria-label="Application" role="region" className="min-w-0 scroll-mt-20 [overflow-wrap:anywhere]">
             {!applicationsOpen ? (
               /* The demo organisation: the listing is here to be read. */
               <Card>
@@ -425,9 +421,9 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
               <Card>
                 <CardHeader>
                   <CheckCircleIcon className="size-8 text-primary" weight="fill" />
-                  <CardTitle>Application Submitted!</CardTitle>
+                  <h2 ref={applicationHeading} tabIndex={-1} className="scroll-mt-20 text-2xl font-semibold">Application received</h2>
                   <CardDescription>
-                    Your application is being evaluated by our AI engine.
+                    Your application has been sent to {companyName || "the hiring team"}.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3">
@@ -438,7 +434,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                     href={state.statusPath}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline underline-offset-3"
                   >
-                    View Status
+                    Track my application
                   </Link>
                 </CardContent>
                 <CardFooter>
@@ -446,6 +442,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                     variant="outline"
                    
                     onClick={() => {
+                      setDetailsSnapshot({ name: "", email: "", phone: "", resume: null, coverLetterFile: null });
                       setState({ status: "idle" });
                       setStep("details");
                       setAnswers({});
@@ -464,20 +461,10 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
             ) : step === "details" || !hasQuestions ? (
               /* ── Step 1: Details ── */
               <Card>
-                <CardHeader>
-                  <CardTitle>Apply Now</CardTitle>
-                  <CardDescription>
-                    {job
-                      ? `Applying for: ${job.title}`
-                      : "Submit your application and our AI engine will evaluate your profile."}
-                  </CardDescription>
-                  {hasQuestions && (
-                    <div className="flex items-center gap-2 pt-1">
-                      <StepDot active />
-                      <div className="h-px w-6 bg-border" />
-                      <StepDot />
-                    </div>
-                  )}
+                <CardHeader className="gap-2 border-b border-border">
+                  {hasQuestions && <p className="text-sm font-medium text-muted-foreground">Step 1 of 2</p>}
+                  <h2 ref={applicationHeading} tabIndex={-1} className="scroll-mt-20 text-2xl font-semibold">Your application</h2>
+                  <CardDescription>Add your contact details and attach your CV.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <form
@@ -491,7 +478,8 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                         id="name"
                         name="name"
                         type="text"
-                        maxLength={30}
+                        maxLength={APPLICANT_NAME_LIMIT}
+                        autoComplete="name"
                         required
                         placeholder="Jane Doe"
                         defaultValue={detailsSnapshot.name}
@@ -503,7 +491,8 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                       <Input
                         id="email"
                         name="email"
-                        maxLength={30}
+                        maxLength={APPLICANT_EMAIL_LIMIT}
+                        autoComplete="email"
                         type="email"
                         required
                         placeholder="jane@example.com"
@@ -522,6 +511,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                         id="phone"
                         name="phone"
                         type="tel"
+                        autoComplete="tel"
                         maxLength={40}
                         placeholder="+44 7700 900000"
                         defaultValue={detailsSnapshot.phone}
@@ -531,7 +521,6 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="resume">CV</Label>
                       <Input
-                        ref={fileInputRef}
                         id="resume"
                         name="resume"
                         type="file"
@@ -554,8 +543,8 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                     </div>
 
                     <div className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor="coverLetterText">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <Label htmlFor={coverLetterMode === "file" ? "coverLetter" : "coverLetterText"}>
                           Cover letter{" "}
                           <span className="font-normal text-muted-foreground">
                             (optional)
@@ -587,7 +576,6 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
 
                       {coverLetterMode === "file" ? (
                         <Input
-                          ref={coverLetterInputRef}
                           id="coverLetter"
                           name="coverLetter"
                           type="file"
@@ -684,7 +672,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                       type="submit"
                       disabled={
                         state.status === "loading" ||
-                        (!hasQuestions && (!consentPrivacy || !consentTerms))
+                        (!hasQuestions && (Boolean(previewHref) || !consentPrivacy || !consentTerms))
                       }
                       className="w-full"
                     >
@@ -716,16 +704,10 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                   );
                 return (
               <Card>
-                <CardHeader>
-                  <CardTitle>One last step</CardTitle>
-                  <CardDescription>
-                    Please answer the following questions for this role.
-                  </CardDescription>
-                  <div className="flex items-center gap-2 pt-1">
-                    <StepDot done />
-                    <div className="h-px w-6 bg-primary/40" />
-                    <StepDot active />
-                  </div>
+                <CardHeader className="gap-2 border-b border-border">
+                  <p className="text-sm font-medium text-muted-foreground">Step 2 of 2</p>
+                  <h2 ref={applicationHeading} tabIndex={-1} className="scroll-mt-20 text-2xl font-semibold">Questions about the role</h2>
+                  <CardDescription>Answer each question to submit your application.</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <form
@@ -734,40 +716,26 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                     className="flex flex-col gap-6"
                   >
                     {job!.screeningQuestions.map((q) => (
-                      <div key={q.id} className="flex flex-col gap-3">
-                        <div>
-                          <p className="text-base font-medium leading-snug">
-                            {q.text}
-                          </p>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {q.type === "SINGLE"
-                              ? "Select one"
-                              : "Select all that apply"}
-                          </p>
+                      <fieldset key={q.id} className="min-w-0">
+                        <legend className="text-base font-medium">{q.text}</legend>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {q.type === "SINGLE" ? "Select one" : "Select all that apply"}
+                        </p>
+                        <div className="mt-3 grid gap-2">
+                          {q.options.map((opt) => (
+                            <label key={opt.id} className="flex cursor-pointer items-start gap-3 border-b border-border py-2 text-sm leading-relaxed">
+                              <input
+                                type={q.type === "SINGLE" ? "radio" : "checkbox"}
+                                name={q.id}
+                                checked={answers[q.id]?.has(opt.id) ?? false}
+                                onChange={() => toggleOption(q, opt.id)}
+                                className="mt-1 shrink-0 accent-primary"
+                              />
+                              {opt.text}
+                            </label>
+                          ))}
                         </div>
-                        <div className="flex flex-wrap gap-2">
-                          {q.options.map((opt) => {
-                            const selected = answers[q.id]?.has(opt.id) ?? false;
-                            return (
-                              <Button
-                                key={opt.id}
-                                type="button"
-                                variant="outline"
-                                aria-pressed={selected}
-                                onClick={() => toggleOption(q, opt.id)}
-                                className={cn(
-                                  "h-auto whitespace-normal rounded-lg px-3.5 py-2 text-left text-sm font-medium transition-[background-color,border-color,color,opacity]",
-                                  selected
-                                    ? "border-primary bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground"
-                                    : "border-border bg-background text-foreground hover:border-foreground/40 hover:bg-background",
-                                )}
-                              >
-                                {opt.text}
-                              </Button>
-                            );
-                          })}
-                        </div>
-                      </div>
+                      </fieldset>
                     ))}
 
                     {conditions.length > 0 && (
@@ -787,7 +755,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                             <p className="text-sm leading-snug">
                               {condition.text}
                             </p>
-                            <div className="flex shrink-0 gap-1.5">
+                            <div className="flex shrink-0 gap-2">
                               {[
                                 { label: "Yes", value: true },
                                 { label: "No", value: false },
@@ -901,6 +869,7 @@ export default function ApplyForm({ job, supportEmail, companyName, companyDescr
                         className="flex-1"
                         disabled={
                           state.status === "loading" ||
+                          Boolean(previewHref) ||
                           !consentPrivacy ||
                           !consentTerms ||
                           !allAnswered

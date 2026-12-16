@@ -1,3 +1,4 @@
+import { jobApplicationSelect } from "@/lib/job-application-select";
 import { DEMO_TENANT_SLUG } from "@/lib/demo";
 import { setDbContext } from "@/lib/db-context";
 import { publicJobWhere } from "@/lib/job-visibility";
@@ -28,38 +29,7 @@ export default async function JobApplyPage({
 
   const job = await prisma.job.findFirst({
     where: publicJobWhere({ tenantId: tenant.id, slug: jobSlug }),
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      location: true,
-      salaryRange: true,
-      startDate: true,
-      createdAt: true,
-      requirements: {
-        orderBy: { order: "asc" },
-        select: {
-          id: true,
-          text: true,
-          kind: true,
-          interpretation: true,
-          isCondition: true,
-          conditionText: true,
-        },
-      },
-      screeningQuestions: {
-        orderBy: { order: "asc" },
-        select: {
-          id: true,
-          text: true,
-          type: true,
-          options: {
-            orderBy: { order: "asc" },
-            select: { id: true, text: true },
-          },
-        },
-      },
-    },
+    select: jobApplicationSelect,
   });
 
   if (!job) {
@@ -103,6 +73,8 @@ export default async function JobApplyPage({
 
       <ApplyForm
         job={{ ...job, description: sanitizeRichText(job.description) }}
+        companySlug={tenant.slug}
+        companyLogo={tenant.logoUrl}
         companyName={tenant.name}
         companyDescription={tenant.companyDescription}
         applicationsOpen={tenant.slug !== DEMO_TENANT_SLUG}

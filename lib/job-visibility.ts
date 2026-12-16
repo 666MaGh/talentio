@@ -1,3 +1,5 @@
+import { publishingTenantWhere } from "./subscription-access";
+
 /**
  * What makes a Job visible outside the recruiter app.
  *
@@ -7,6 +9,6 @@
  * A public route that writes its own conditions can reopen an archived listing
  * by forgetting one.
  */
-export function publicJobWhere<T extends Record<string, unknown>>(where: T) {
-  return { ...where, isActive: true as const, archivedAt: null };
+export function publicJobWhere<T extends Record<string, unknown>>(where: T, now = new Date()) {
+  return { ...where, isActive: true as const, archivedAt: null, tenant: publishingTenantWhere(now) };
 }

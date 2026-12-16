@@ -54,6 +54,9 @@ export const PATCH = withDbContextScope(async function PATCH(
 
   try {
     const body = await req.json();
+    if (active.tenant.isTrial && body?.isActive === true) {
+      return NextResponse.json({ error: "Trial listings cannot be published." }, { status: 403 });
+    }
 
     // Toggle-only call: { isActive } and/or { archived }
     const toggles = (body ?? {}) as Record<string, unknown>;
@@ -118,7 +121,7 @@ export const PATCH = withDbContextScope(async function PATCH(
       data: {
         ...rest,
         description,
-        ...(publishedAt !== undefined ? { publishedAt: publishedAt.trim() ? new Date(publishedAt) : null } : {}),
+        ...(!active.tenant.isTrial && publishedAt !== undefined ? { publishedAt: publishedAt.trim() ? new Date(publishedAt) : null } : {}),
         ...(expiresAt !== undefined ? { expiresAt: expiresAt.trim() ? new Date(expiresAt) : null } : {}),
       },
     });

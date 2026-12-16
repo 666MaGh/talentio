@@ -1,3 +1,4 @@
+import { publicationAccess } from "@/app/recruiter/publication-access";
 import { withDbContextScope } from "@/lib/db-context";
 import { notFound } from "next/navigation";
 import { requirePageTenant } from "@/lib/page-guard";
@@ -105,6 +106,8 @@ export default withDbContextScope(async function RecruiterPage({
           q={q}
           status={listingStatus}
           tenantSlug={active.tenant.slug}
+          publicationAccess={publicationAccess(active, session.user.email)}
+          trial={active.tenant.isTrial}
         />
       </main>
     </div>

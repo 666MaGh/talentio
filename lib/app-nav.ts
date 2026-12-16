@@ -2,6 +2,7 @@ import {
   BriefcaseIcon,
   ChartBarIcon,
   CheckSquareIcon,
+  CreditCardIcon,
   FingerprintIcon,
   GearIcon,
   GlobeIcon,
@@ -27,6 +28,7 @@ export const APP_NAV: readonly AppNavItem[] = [
   { label: "Kanban", href: "/recruiter/board", icon: KanbanIcon },
   { label: "To-do", href: "/recruiter/todo", icon: CheckSquareIcon },
   { label: "Platform", href: "/admin/platform", icon: GlobeIcon, superAdminOnly: true },
+  { label: "Billing", href: "/recruiter/billing", icon: CreditCardIcon, adminOnly: true },
   { label: "Settings", href: "/admin", icon: GearIcon, adminOnly: true },
   {
     label: "Account & passkeys",

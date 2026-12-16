@@ -18,6 +18,7 @@ import {
     WebAuthnAbortService,
 } from "@simplewebauthn/browser";
 import { usePasskeySupport } from "@/lib/use-passkey-support";
+import { planLink, type BillingPlan } from "@/lib/billing-plans";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,7 +29,8 @@ type LoginState =
   | { status: "loading" }
   | { status: "error"; message: string };
 
-export default function LoginForm() {
+export default function LoginForm({ plan }: { plan: BillingPlan | null }) {
+  const destination = planLink(plan ? "/recruiter/billing" : "/recruiter", plan);
   const [state, setState] = useState<LoginState>({ status: "idle" });
   const passkeys = usePasskeySupport(false);
   const router = useRouter();
@@ -58,7 +60,7 @@ export default function LoginForm() {
           });
           return;
         }
-        router.push("/recruiter");
+        router.push(destination);
         router.refresh();
       } catch (error) {
         // Closed or replaced by another passkey request: not a failure.
@@ -69,7 +71,7 @@ export default function LoginForm() {
         setState({ status: "error", message: "Could not use a passkey right now. Sign in with your password." });
       }
     },
-    [router],
+    [router, destination],
   );
 
   useEffect(() => {
@@ -120,7 +122,7 @@ export default function LoginForm() {
         return;
       }
 
-      router.push("/recruiter");
+      router.push(destination);
       router.refresh();
     } catch {
       // signIn throws when the server answers with something other than JSON:
@@ -201,7 +203,7 @@ export default function LoginForm() {
           <p className="text-center text-xs text-muted-foreground">
             No account yet?{" "}
             <Link
-              href="/signup"
+              href={planLink("/signup", plan)}
               className="underline underline-offset-2 hover:text-foreground"
             >
               Create one

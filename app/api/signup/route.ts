@@ -90,6 +90,7 @@ export async function POST(req: NextRequest) {
       data: {
         name: orgName,
         slug,
+        isTrial: true,
         memberships: {
           create: {
             role: "ADMIN",

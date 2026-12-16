@@ -1,3 +1,4 @@
+import { isDemoAccountEmail } from "@/lib/demo-account";
 import { auth } from "@/lib/auth";
 import logger from "@/lib/logger";
 import { issueChallenge, parseTransports } from "@/lib/passkeys.server";
@@ -11,7 +12,11 @@ import { NextRequest, NextResponse } from "next/server";
 
 /** POST { password }: the options for creating a passkey on this account. */
 export async function POST(req: NextRequest): Promise<NextResponse> {
-  const userId = (await auth())?.user?.id;
+  const sessionUser = (await auth())?.user;
+  const userId = sessionUser?.id;
+  if (isDemoAccountEmail(sessionUser?.email)) {
+    return NextResponse.json({ error: "Passkeys are unavailable for the demo account." }, { status: 403 });
+  }
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const rp = relyingParty();

@@ -1,5 +1,5 @@
 import { EmailType } from "@/generated/client";
-import { evaluateApplication, findingsToList } from "@/lib/ai";
+import { evaluateApplication, findingsToList, SubscriptionRequiredError } from "@/lib/ai";
 import { runWithDbContext } from "@/lib/db-context";
 import { DemoReadOnlyError } from "@/lib/demo-account";
 import { LlmBlockedError } from "@/lib/llm-billing";
@@ -124,8 +124,8 @@ export const analyzeApplication = inngest.createFunction(
           logger.warn({ applicationId, tenantId: application.tenantId }, "Pipeline: AI cap reached — application left unscored");
           return null;
         }
-        if (error instanceof DemoReadOnlyError) {
-          logger.info({ applicationId }, "Pipeline: demo organisation — application left unscored");
+        if (error instanceof DemoReadOnlyError || error instanceof SubscriptionRequiredError) {
+          logger.info({ applicationId }, error.message);
           return null;
         }
         logger.error({ applicationId, step: "ai-evaluate", error }, "Pipeline: step failed");
@@ -427,8 +427,8 @@ export async function runEvaluationPipelineDirect(applicationId: string): Promis
       "Pipeline: direct evaluation complete",
     );
   } catch (error) {
-    if (error instanceof DemoReadOnlyError) {
-      logger.info({ applicationId }, "Pipeline: demo organisation — left unscored");
+    if (error instanceof DemoReadOnlyError || error instanceof SubscriptionRequiredError) {
+      logger.info({ applicationId }, error.message);
       return;
     }
     if (error instanceof LlmBlockedError) {

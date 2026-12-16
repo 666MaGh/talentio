@@ -1,6 +1,8 @@
 import { createHash } from "crypto";
 import { DemoReadOnlyError } from "@/lib/demo-account";
-import { isDemoTenantId } from "@/lib/demo";
+import { DEMO_TENANT_SLUG } from "@/lib/demo";
+import { prisma } from "@/lib/prisma";
+import { hasPublishingAccess, subscriptionAccessSelect } from "@/lib/subscription-access";
 import logger from "@/lib/logger";
 import {
   assertWithinCap,
@@ -10,6 +12,8 @@ import {
 } from "@/lib/llm-billing";
 import { redactIdentity } from "@/lib/redact";
 import { clampScore, SCORE_BAND_PROMPT } from "@/lib/scoring";
+
+export class SubscriptionRequiredError extends Error {}
 
 export type RequirementKind = "MUST" | "NICE";
 
@@ -633,8 +637,13 @@ export async function evaluateApplication(params: {
   // Scoring the demo organisation would spend real money on a fictional
   // applicant, and the demo is open to anyone. Refused here as well as at the
   // routes, because the queue reaches this too.
-  if (await isDemoTenantId(params.tenantId)) {
-    throw new DemoReadOnlyError("The demo organisation is not scored.");
+  if (params.tenantId) {
+    const tenant = await prisma.tenant.findUniqueOrThrow({
+      where: { id: params.tenantId },
+      select: { slug: true, ...subscriptionAccessSelect },
+    });
+    if (tenant.slug === DEMO_TENANT_SLUG) throw new DemoReadOnlyError("The demo organisation is not scored.");
+    if (!hasPublishingAccess(tenant)) throw new SubscriptionRequiredError("Scoring requires an active plan.");
   }
 
   const provider = (process.env.AI_PROVIDER ?? "mock").toLowerCase();

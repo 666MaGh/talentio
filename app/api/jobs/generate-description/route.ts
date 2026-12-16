@@ -40,6 +40,9 @@ export const POST = withDbContextScope(async function POST(req: NextRequest) {
   if (!active) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  if (active.tenant.isTrial) {
+    return NextResponse.json({ error: "AI features are unavailable in trial workspaces." }, { status: 403 });
+  }
 
   if (await isDemoTenantId(active.tenant.id)) {
     return NextResponse.json({ error: DEMO_READ_ONLY_MESSAGE }, { status: 403 });
