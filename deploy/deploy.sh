@@ -13,6 +13,7 @@ rsync -az --delete \
   --exclude node_modules --exclude .next --exclude generated \
   --exclude 'dev.db*' --exclude '*.db' --exclude '.env' --exclude '.env.*' \
   --exclude private --exclude public/uploads --exclude landing-page \
+  --exclude tt-norms-pro-cufonfonts \
   --exclude deploy --exclude tsconfig.tsbuildinfo \
   ./ "$HOST:$DIR/src/"
 rsync -az deploy/compose.yaml deploy/backup.sh "$HOST:$DIR/"
@@ -43,8 +44,10 @@ for i in $(seq 1 30); do
   sleep 2
 done
 
-docker compose run --rm --no-deps --entrypoint sh app -c "npx prisma migrate deploy"
-docker compose run --rm --no-deps --entrypoint sh app -c "./node_modules/.bin/tsx scripts/apply-rls.ts"
+# This script arrives on stdin, and `compose run` reads stdin: without
+# </dev/null it swallows the remaining lines and the app is never started.
+docker compose run --rm --no-deps --entrypoint sh app -c "npx prisma migrate deploy" </dev/null
+docker compose run --rm --no-deps --entrypoint sh app -c "./node_modules/.bin/tsx scripts/apply-rls.ts" </dev/null
 
 # One-time import of the SQLite data. Marker file keeps it idempotent; it is
 # written inside the container because /data belongs to the container user.
@@ -57,7 +60,7 @@ if [ ! -f data/.pg-import-done ]; then
       NODE_OPTIONS=--experimental-sqlite ./node_modules/.bin/tsx scripts/migrate-sqlite-to-pg.ts
     fi
     touch /data/.pg-import-done
-  '
+  ' </dev/null
 fi
 
 docker compose up -d --force-recreate --no-deps app

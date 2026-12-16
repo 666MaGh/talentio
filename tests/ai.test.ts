@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import "./helpers/no-database";
 import { evaluateApplication, normalizeFindings } from "../lib/ai";
 
 test("evaluateApplication uses OpenRouter when configured", async () => {

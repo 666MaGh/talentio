@@ -8,7 +8,7 @@
 | Compose file, env, scripts | `compose.yaml`, `.env` (mode 600), `backup.sh` |
 | Source used for the build | `/opt/talentio/src/` (sent by `deploy/deploy.sh`) |
 | Database (SQLite) | `/opt/talentio/data/app.db` |
-| Daily backups, kept 14 days | `/opt/talentio/data/backups/` (cron 03:30, log in `backup.log`) |
+| Daily backups, kept 14 days | `/opt/talentio/data/backups/` (ops cron 03:30 runs `sudo -n /opt/talentio/backup.sh`, log in `backup.log`) |
 | Applicant CVs and cover letters | `/opt/talentio/uploads/` |
 | TLS and proxy | Host Caddy, `/etc/caddy/talentio.caddy`, imported from `/etc/caddy/Caddyfile` |
 | Port | `127.0.0.1:8096` (loopback only, Caddy proxies to it) |

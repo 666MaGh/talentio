@@ -6,10 +6,16 @@ import TenantTheme from "@/components/tenant-theme";
 import { Toaster } from "@/components/ui/sonner";
 import { COMPANY_NAME } from "@/lib/brand";
 import { getActiveTenant } from "@/lib/tenant";
-import { Inter } from "next/font/google";
+import { Inter, Sora } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AuthProvider from "./providers";
+
+const sora = Sora({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-sora",
+  display: "swap",
+});
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -43,7 +49,7 @@ export default async function RootLayout({
   const active = await getActiveTenant();
 
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${sora.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{
